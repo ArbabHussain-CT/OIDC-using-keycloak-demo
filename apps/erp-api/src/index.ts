@@ -1,39 +1,57 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import { ApiHealthResponse, PRODUCT_PORTS } from '@corporate-sso/shared-types';
-
-dotenv.config();
+import { PRODUCT_PORTS, ApiHealthResponse } from '@corporate-sso/shared-types';
+import { requireAuth } from './auth/middleware.js';
+import { requisitionsRouter } from './routes/requisitions.js';
+import { ledgerRouter } from './routes/ledger.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || PRODUCT_PORTS.ERP_API;
 
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:6003', 'http://localhost:6001', 'http://localhost:6002'],
+  credentials: true,
+}));
 app.use(express.json());
 
-app.get('/health', (_req, res) => {
-  const response: ApiHealthResponse = {
+// Public health check
+app.get('/health', (_req: Request, res: Response) => {
+  const health: ApiHealthResponse = {
     status: 'ok',
-    app: 'corporate-erp-api',
+    app: 'ERP API',
     port: PORT,
     timestamp: new Date().toISOString(),
   };
-  res.json(response);
+  res.json(health);
 });
 
-app.get('/', (_req, res) => {
+// Authenticated user profile identity from JWT claims
+app.get('/api/me', requireAuth, (req: Request, res: Response) => {
   res.json({
-    name: 'Corporate ERP API',
-    version: '1.0.0',
-    port: PORT,
-    endpoints: ['/health', '/me', '/employees'],
+    authenticated: true,
+    user: req.user,
+  });
+});
+
+// Requisitions routes (authenticated for any corporate employee)
+app.use('/api/requisitions', requisitionsRouter);
+
+// Financial General Ledger routes (requires erp-admin role)
+app.use('/api/ledger', ledgerRouter);
+
+// Global 404 handler
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    error: 'NotFound',
+    message: `Cannot ${req.method} ${req.path}`,
   });
 });
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
-    console.log(`[ERP API] Running on http://localhost:${PORT}`);
+    console.log(`[ERP API] Server listening on http://localhost:${PORT}`);
   });
 }
 
 export default app;
+

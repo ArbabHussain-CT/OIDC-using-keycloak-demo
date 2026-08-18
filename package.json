@@ -19,7 +19,8 @@
     "infra:restart": "docker compose restart",
     "realm:setup": "tsx scripts/setup-realm.ts",
     "test:lms-api": "NODE_ENV=test tsx scripts/test-lms-api.ts",
-    "test:tms-api": "NODE_ENV=test tsx scripts/test-tms-api.ts"
+    "test:tms-api": "NODE_ENV=test tsx scripts/test-tms-api.ts",
+    "test:erp-api": "NODE_ENV=test tsx scripts/test-erp-api.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
