@@ -17,7 +17,8 @@
     "infra:down": "docker compose down",
     "infra:logs": "docker compose logs -f",
     "infra:restart": "docker compose restart",
-    "realm:setup": "tsx scripts/setup-realm.ts"
+    "realm:setup": "tsx scripts/setup-realm.ts",
+    "test:lms-api": "NODE_ENV=test tsx scripts/test-lms-api.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
