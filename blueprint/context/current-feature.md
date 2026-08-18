@@ -41,7 +41,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - JWKS verification service** - Install `jose` in `apps/lms-api` and implement `src/auth/jwt.ts` configured with the Keycloak `corporate` realm JWKS endpoint and issuer validation. *Done when:* `npm run build --filter=lms-api` passes and JWKS client initializes.
-- [ ] **Step 2 - Auth & Role middlewares** - Implement `requireAuth` and `requireRole` in `src/auth/middleware.ts` attaching authenticated user context to `Express.Request`. *Done when:* Middleware returns 401 on missing Authorization header and 403 on insufficient role.
+- [x] **Step 2 - Auth & Role middlewares** - Implement `requireAuth` and `requireRole` in `src/auth/middleware.ts` attaching authenticated user context to `Express.Request`. *Done when:* Middleware returns 401 on missing Authorization header and 403 on insufficient role.
 - [ ] **Step 3 - Protected course & profile routes** - Mount `/api/me`, `/api/courses` (authenticated), and `POST /api/courses` (admin-gated) in `src/index.ts`. *Done when:* Routes are registered and typecheck passes cleanly.
 - [ ] **Step 4 - Live verification with Keycloak tokens** - Request tokens for Alice and Bob from Keycloak via direct grants and probe `/api/me`, `GET /api/courses`, and `POST /api/courses` to prove 401, 200, and 403 enforcement. *Done when:* HTTP status codes and responses match expected authentication/authorization rules.
 
