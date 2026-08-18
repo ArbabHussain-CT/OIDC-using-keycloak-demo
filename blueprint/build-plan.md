@@ -9,7 +9,7 @@
 * [x] 5. **TMS Keycloak client** - configure a dedicated OIDC client for the Corporate TMS frontend
 * [x] 6. **ERP Keycloak client** - configure a dedicated OIDC client for the Corporate ERP frontend
 * [x] 7. **LMS frontend authentication** - integrate the LMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
-* [ ] 8. **LMS backend authentication** - configure the independent LMS Node.js API to validate Keycloak access tokens without owning user authentication
+* [x] 8. **LMS backend authentication** - configure the independent LMS Node.js API to validate Keycloak access tokens without owning user authentication
 * [ ] 9. **LMS frontend-to-backend authorization** - send the Keycloak access token from LMS frontend to LMS API and validate the authenticated user and roles
 * [ ] 10. **TMS frontend authentication** - integrate the TMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
 * [ ] 11. **TMS backend authentication** - configure the independent TMS Node.js API to validate Keycloak access tokens
