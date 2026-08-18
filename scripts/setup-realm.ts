@@ -65,8 +65,9 @@ async function setupRealm() {
     }
     console.log(`[Keycloak Setup] Realm "${realmName}" created successfully.`);
   } else if (realmCheckRes.ok) {
-    console.log(`[Keycloak Setup] Realm "${realmName}" already exists. Verifying roles and users...`);
-    // Ensure roles exist
+    console.log(`[Keycloak Setup] Realm "${realmName}" exists. Verifying roles, clients, and users...`);
+
+    // 1. Ensure roles exist
     for (const role of realmData.roles?.realm || []) {
       const roleCheck = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/roles/${role.name}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -84,7 +85,40 @@ async function setupRealm() {
       }
     }
 
-    // Ensure users exist
+    // 2. Ensure clients exist & are synchronized
+    for (const client of realmData.clients || []) {
+      const clientCheck = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/clients?clientId=${client.clientId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const existingClients = (await clientCheck.json()) as Array<{ id: string; clientId: string }>;
+
+      if (existingClients.length === 0) {
+        const createClientRes = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/clients`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(client),
+        });
+        if (createClientRes.status === 201 || createClientRes.ok) {
+          console.log(`[Keycloak Setup] Created client: ${client.clientId}`);
+        }
+      } else {
+        const internalId = existingClients[0].id;
+        await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/clients/${internalId}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(client),
+        });
+        console.log(`[Keycloak Setup] Synchronized client: ${client.clientId}`);
+      }
+    }
+
+    // 3. Ensure users exist
     for (const user of realmData.users || []) {
       const userCheck = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/users?username=${user.username}&exact=true`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -149,13 +183,22 @@ async function setupRealm() {
     headers: { Authorization: `Bearer ${token}` },
   });
   const roles = (await rolesRes.json()) as Array<{ name: string }>;
+  const clientsRes = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/clients`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const clients = (await clientsRes.json()) as Array<{ clientId: string }>;
   const usersRes = await fetch(`${KEYCLOAK_URL}/admin/realms/${realmName}/users`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   const users = (await usersRes.json()) as Array<{ username: string; email: string }>;
 
+  const customClients = clients.filter(
+    (c) => !c.clientId.startsWith('account') && !c.clientId.startsWith('admin') && !c.clientId.startsWith('broker') && !c.clientId.startsWith('realm-management')
+  );
+
   console.log('\n========================================');
   console.log(`Corporate Realm: ${realmName} (Active)`);
+  console.log(`Clients (${customClients.length}): ${customClients.map((c) => c.clientId).join(', ')}`);
   console.log(`Roles (${roles.length}): ${roles.map((r) => r.name).join(', ')}`);
   console.log(`Users (${users.length}): ${users.map((u) => u.username).join(', ')}`);
   console.log('========================================\n');
