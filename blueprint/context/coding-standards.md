@@ -1,86 +1,64 @@
 # Coding Standards
 
-> Your conventions. Edit these once to match your stack. The defaults below
-> assume Next.js + TypeScript + Tailwind + Prisma; change or trim anything that
-> doesn't fit your project.
->
-> Run `/onboard` after installing the Blueprint. It tunes this file to the real
-> project stack, along with `AGENTS.md`, `CLAUDE.md` when present,
-> `ai-interaction.md`, `.gitignore`, and README placement. Review the result
-> before `/overview`.
+> Project conventions for the Keycloak Multi-Product SSO Demo.
 
-## TypeScript
+## Architecture & Principles
+
+- **Decoupled Applications:** LMS, TMS, and ERP are independent products with separate frontends and backend APIs.
+- **No Shared Application Backend:** No single monolithic app backend. Each product maintains its own backend service.
+- **Centralized Identity Provider (IdP):** Keycloak manages all corporate users, credentials, realms, client configurations, and active SSO sessions.
+- **Standard Protocols:** OpenID Connect (OIDC) and OAuth 2.0 with Authorization Code Flow + PKCE for frontends, and JWT Bearer token validation for backends.
+
+## TypeScript / JavaScript
 
 - Strict mode enabled
 - No `any` types - use proper typing or `unknown`
-- Define interfaces for all props, API responses, and data models
+- Define interfaces for all props, API responses, token payloads, and data models
 - Use type inference where obvious, explicit types where helpful
 
-## React
+## React (Frontends)
 
-- Functional components only (no class components)
-- Use hooks for state and side effects
-- Keep components focused - one job per component
-- Extract reusable logic into custom hooks
+- Functional components with hooks
+- Maintain authentication state cleanly using standard OIDC client / context
+- Keep components focused and modular
+- Dynamic and clean UI without over-engineering
 
-## Next.js
+## Node.js (Backend APIs)
 
-- Server components by default
-- Only use `'use client'` when needed (interactivity, hooks, browser APIs)
-- Use Server Actions for form submissions and simple mutations
-- Use API routes when you need:
-  - Webhooks (Clerk, GitHub, etc.)
-  - File uploads with progress tracking
-  - Long-running operations
-  - Specific HTTP status codes or headers
-  - Endpoints for future mobile/CLI clients
-  - Third-party integrations
-- Otherwise, fetch data directly in server components
-- Dynamic routes for item/collection pages
+- REST API endpoints for product-specific resources
+- Validate Keycloak JWT access tokens via JWKS endpoint or Keycloak public key
+- Extract user identity (`sub`, `preferred_username`, `email`, roles) from validated token
+- Stateless request processing; trust the token signature and expiration
 
-## File Organization
+## Monorepo & Directory Structure
 
-- Components: `src/components/[feature]/ComponentName.tsx`
-- Pages: `src/app/[route]/page.tsx`
-- Server Actions: `src/actions/[feature].ts`
-- Types: `src/types/[feature].ts`
-- Lib/Utils: `src/lib/[utility].ts`
+- Apps:
+  - `apps/lms-frontend` & `apps/lms-backend`
+  - `apps/tms-frontend` & `apps/tms-backend`
+  - `apps/erp-frontend` & `apps/erp-backend`
+- Shared utilities / packages: `packages/*` (e.g. shared auth helpers)
+- Local Infrastructure: `docker-compose.yml` or `infra/` (Keycloak + PostgreSQL)
 
 ## Naming
 
-- Components: PascalCase (`ItemCard.tsx`)
-- Files: Match component name or kebab-case
+- Components: PascalCase (`UserProfile.tsx`)
+- Files: Match component name or kebab-case (`auth-service.ts`)
 - Functions: camelCase
-- Constants: SCREAMING_SNAKE_CASE
+- Constants & Environment Variables: SCREAMING_SNAKE_CASE
 - Types/Interfaces: PascalCase (no prefix)
 
 ## Styling
 
-- Tailwind CSS for all styling
-- Tailwind v4: CSS-first config (`@theme` in `globals.css`), no `tailwind.config.js`
-- Use shadcn/ui components where applicable
-- No inline styles
-- Dark mode first, light mode as option
+- Clean, functional CSS / modern component styling
+- Distinct visual identity or branding headers for LMS, TMS, and ERP so cross-product SSO transitions are immediately noticeable
 
-## Database
+## Error Handling & Security
 
-- Use Prisma ORM for all database operations
-- Always use `prisma migrate dev` for schema changes (not `db push`)
-- Run `prisma migrate status` before committing to verify migrations are in sync
-- Production deployments must run `prisma migrate deploy` before the app starts
-
-## Data Fetching
-
-- Server components fetch directly with Prisma
-- Client components use Server Actions
-- Validate all inputs with Zod
-- Scope every user-owned query by the authenticated Clerk user id (`clerkUserId`); never trust a client-supplied user id
-
-## Error Handling
-
-- Use try/catch in Server Actions
-- Return `{ success, data, error }` pattern from actions
-- Display user-friendly error messages via toast
+- Frontends must gracefully handle unauthenticated state, expired tokens, and authorization failures (401 / 403)
+- APIs must return standard HTTP status codes:
+  - `401 Unauthorized` for missing/invalid/expired tokens
+  - `403 Forbidden` for insufficient role/scope permissions
+- Never log sensitive tokens or credentials in production logs
 
 ## Testing
 
@@ -103,48 +81,27 @@ testing was configured.
 `AGENTS.md`.** Declare one and **tests become a gate for logic-bearing steps**,
 not an optional extra; leave it out and the loop verifies logic with the evidence
 it already uses (run it, a screenshot, the build). Adding the runner is itself a
-deliberate step, never a silent mid-step install. This is the single definition
+deliberstep, never a silent mid-step install. This is the single definition
 of the switch; the skills and `ai-interaction.md` only point back here.
 
 - **What to test (the scope rule):** pure logic where a wrong answer is possible -
-  parsers, formatters, validators, id/slug builders, server actions. These have
-  assertable inputs and outputs and real edge cases (empty, missing, malformed).
-- **What not to test:** UI components and integration-level surfaces (render or
-  export routes, anything driving a real browser or external service). Verify those
-  with a screenshot and the build, not brittle unit tests.
+  token parsers, claims validators, permission checkers, and utility functions.
+- **What not to test:** UI components and external live services (Keycloak container,
+  browsers). Verify those with running container logs, API curl output, and browser evidence.
 - **The gate (when a runner is configured):** a build step that adds in-scope logic
-  must ship a passing test in the same reviewable diff. The project's test command
-  must be green before the step is approved, before any checkpoint commit, and
-  before `/complete` merges. UI and integration-only steps are exempt and ride on
-  screenshot plus build evidence.
-- **When it's named:** the `/feature` spec's Testing section predicts the coverage,
-  `/implement` writes the test with the step, and if a step surfaces logic the spec
-  didn't foresee, add a focused test then.
+  must ship a passing test in the same reviewable diff.
 - An empty suite should fail, not pass, so "no tests ran" never looks like "passed".
-- Test files live next to source files (for example `feature.test.ts`).
-- Run them via the project's test command (see Commands in `AGENTS.md`), not a
-  hardcoded tool name.
+- Test files live next to source files (for example `token-validator.test.ts`).
+- Run them via the project's test command (see Commands in `AGENTS.md`).
 
-Stack binding (swap for yours): a TypeScript app uses Vitest, `vi.mock()` for
-external dependencies (Prisma, Clerk, etc.), and `vi.useFakeTimers()` for
-time-dependent logic; a Python app would use pytest; a Go app `go test`.
+## Browser & Integration Verification
 
-## Browser Verification
+For UI and SSO flows, prefer real browser and API verification over code assumptions:
 
-For UI and integration behavior, prefer real browser evidence over reading the
-code and assuming it works.
-
-- If Playwright is already installed, or the Commands section of `AGENTS.md`
-  declares a Playwright script, use Playwright for browser checks, screenshots,
-  console-error checks, and user-flow verification.
-- If Playwright is not installed, do not add it silently in the middle of an
-  unrelated feature. Use the available dev server, browser screenshots, build
-  output, API output, or manual verification evidence instead.
-- Add Playwright only when the user asks for it, or when the current spec is
-  explicitly about setting up browser automation.
-- Browser evidence is especially important for flows that click, type, submit,
-  navigate, download files, render complex layouts, or depend on client-side
-  state.
+- Verify Keycloak realm configuration, client scopes, and login page redirect
+- Verify login, session cookies, token issuance, and cross-application SSO transitions
+- Verify single logout flow across all three applications
+- Use real browser checks, screenshots, network inspect, and API responses as evidence
 
 ## Code Quality
 
@@ -158,8 +115,7 @@ Write code that explains itself; comment only what the code cannot say.
 Over-commenting is a common AI tell, so resist it.
 
 - Comment the **why**, not the **what**. Delete any comment that restates the code.
-- No banner/header blocks, section dividers, or step-by-step narration of obvious
-  code. A file does not need a comment announcing each region.
+- No banner/header blocks, section dividers, or step-by-step narration of obvious code.
 - A comment earns its place only when it captures something the code can't: a
   non-obvious decision, a gotcha or workaround, why a value is what it is, or a
   link to a spec or issue.

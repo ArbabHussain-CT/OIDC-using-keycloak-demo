@@ -1,72 +1,46 @@
 # Build Plan
 
-> One of the two planning docs you provide. Write it directly, develop it through
-> any AI conversation, or optionally run `/discovery`. Keep the items high-level
-> even when `project-plan.md` is detailed; later `/feature` specs hold the depth
-> for each build item.
+## MVP - Corporate Multi-Product SSO
 
-The features that make up this project, high level and in rough build order, one
-line each, no detail (that comes per feature). Rough is fine at first, but before
-`/overview` runs this file should be shaped into a checkbox list the build loop
-can track.
+* [ ] 1. **Monorepo foundation** - create the Turborepo workspace containing three independent products, each with a separate frontend and backend
+* [ ] 2. **Local infrastructure** - configure Docker Compose for Keycloak and PostgreSQL using the 6000-series ports
+* [ ] 3. **Corporate Keycloak realm** - create the corporate realm, initial users, groups, roles, and base identity configuration
+* [ ] 4. **LMS Keycloak client** - configure a dedicated OIDC client for the Corporate LMS frontend
+* [ ] 5. **TMS Keycloak client** - configure a dedicated OIDC client for the Corporate TMS frontend
+* [ ] 6. **ERP Keycloak client** - configure a dedicated OIDC client for the Corporate ERP frontend
+* [ ] 7. **LMS frontend authentication** - integrate the LMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
+* [ ] 8. **LMS backend authentication** - configure the independent LMS Node.js API to validate Keycloak access tokens without owning user authentication
+* [ ] 9. **LMS frontend-to-backend authorization** - send the Keycloak access token from LMS frontend to LMS API and validate the authenticated user and roles
+* [ ] 10. **TMS frontend authentication** - integrate the TMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
+* [ ] 11. **TMS backend authentication** - configure the independent TMS Node.js API to validate Keycloak access tokens
+* [ ] 12. **TMS frontend-to-backend authorization** - demonstrate authenticated TMS API requests and role-based authorization
+* [ ] 13. **ERP frontend authentication** - integrate the ERP React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
+* [ ] 14. **ERP backend authentication** - configure the independent ERP Node.js API to validate Keycloak access tokens
+* [ ] 15. **ERP frontend-to-backend authorization** - demonstrate authenticated ERP API requests and role-based authorization
+* [ ] 16. **Cross-application SSO** - demonstrate logging into LMS once and accessing TMS and ERP without entering credentials again
+* [ ] 17. **Independent application sessions** - demonstrate that each product maintains its own application session/token state while trusting the same Keycloak identity
+* [ ] 18. **Centralized logout** - implement Keycloak logout and demonstrate the effect across LMS, TMS, and ERP
+* [ ] 19. **Corporate roles and permissions** - demonstrate common corporate roles and product-specific roles across all three products
+* [ ] 20. **User identity mapping** - demonstrate how each independent backend identifies the same Keycloak user without maintaining separate login credentials
+* [ ] 21. **Token and claims demonstration** - expose development-only authentication information showing issuer, subject, client, audience, expiry, scopes, and roles
+* [ ] 22. **Error and expiry handling** - demonstrate unauthenticated requests, expired tokens, invalid tokens, insufficient permissions, and redirect-to-login behavior
+* [ ] 23. **Shared integration package** - create optional shared frontend/backend integration utilities that simplify Keycloak integration without coupling the three applications
+* [ ] 24. **Existing-application integration simulation** - demonstrate how an existing independent LMS, TMS, and ERP could add SSO with minimal changes
+* [ ] 25. **Integration documentation** - document the exact changes required to integrate Keycloak into an existing frontend and backend
+* [ ] 26. **Architecture documentation** - document the complete enterprise SSO architecture and request/token flows
+* [ ] 27. **End-to-end SSO demonstration** - verify LMS → TMS → ERP login, authorization, API access, session expiry, and logout
+* [ ] 28. **Pitch-ready demonstration** - prepare a clean demo flow showing the business and technical value of centralized SSO
 
-Keep it as a checklist. Run `/feature` with no number to spec the **next
-unchecked** item, or `/feature 3` / `/feature "login"` to pick a specific one.
-Completed features get checked off here, so the build plan doubles as your
-progress tracker. A big item gets split into sub-items (4a, 4b, etc.) when you
-spec it.
+## Post-MVP
 
-## Continuing after the initial build
-
-This is a living roadmap, not a plan that freezes when the first release is
-done. Keep completed items checked, then append new unchecked features as the
-project grows. Optional milestone headings such as `## MVP` and `## Post-MVP`
-keep a longer plan readable without changing how `/feature` finds the next
-unchecked item.
-
-Do not renumber completed features because their archived specs refer back to
-those numbers. Continue with the next unused number. If a new feature materially
-changes the product direction, users, data, stack, monetization, UI/UX, or
-deployment, update the relevant part of `project-plan.md` too. Then re-run
-`/overview` before spec'ing the feature.
-
-You can edit this file directly or ask the AI to start a new feature by name. If
-`/feature "team workspaces"` does not match an existing item, it will propose the
-new build-plan line and any necessary project-plan changes, wait for approval,
-refresh the overview, and then write the feature spec.
-
-Scaffolding the app (create-next-app, etc.) and prototyping the look are
-pre-build steps, not features (see the README), so don't list them here. Start
-with your first real slice of functionality.
-
-A common order that works well: build the core UI with placeholder data first,
-then wire up data, auth, and integrations. Add deployment readiness only when
-the app is worth shipping or a provider config change is part of the work. Adapt
-it to your project.
-
-## Format
-
-Use checkboxes. Each item should be a feature-sized outcome, not a loose task or
-a whole product area.
-
-Good:
-
-- [ ] 1. **Skill submission** - upload a skill package and save its metadata
-- [ ] 2. **Validation result** - run checks and show pass/fail status for a skill
-- [ ] 3. **Directory listing** - browse and filter published skills
-- [ ] 4. **Deployment readiness** - configure Render or Vercel and verify the
-  production build
-
-Avoid:
-
-- Upload stuff
-- Database
-- Make it look nice
-- Auth, billing, dashboard, validation, and deploy
-
-If your first pass is just rough bullets, that is okay. Run `/overview` after
-filling both planning docs; it will flag plan-shape problems and can propose a
-cleaned-up checkbox version before generating the project overview.
-
-- [ ] 1. **Feature one** - description
-- [ ] 2. **Feature two** - description
+* [ ] 29. **Refresh token handling** - demonstrate automatic access-token renewal and expired-session recovery
+* [ ] 30. **Corporate groups** - introduce departments, business units, and organizational groups
+* [ ] 31. **Custom claims** - add organization, employee ID, department, and product-specific claims
+* [ ] 32. **Backend role enforcement** - strengthen product APIs with policy-based authorization
+* [ ] 33. **Existing-user mapping** - demonstrate mapping an existing application's users to Keycloak identities
+* [ ] 34. **User provisioning strategy** - demonstrate manual, API-driven, or event-driven user provisioning
+* [ ] 35. **Enterprise identity federation** - demonstrate integration with Microsoft Entra ID, Active Directory, or another external Identity Provider
+* [ ] 36. **Service-to-service authentication** - demonstrate backend-to-backend authentication using Keycloak service accounts
+* [ ] 37. **Central identity administration** - demonstrate Keycloak administration of users, roles, groups, and sessions
+* [ ] 38. **Production deployment architecture** - demonstrate reverse proxy, HTTPS, domains, secure cookies, and production Keycloak configuration
+* [ ] 39. **Migration strategy** - document a phased migration strategy for integrating existing LMS, TMS, and ERP applications without rewriting them

@@ -7,7 +7,7 @@ there is a single source of truth.
 
 ## What this is
 
-A description of your project and the problem it solves.
+Corporate Multi-Product Single Sign-On (SSO) demonstration using Keycloak as a centralized Identity Provider across independent LMS, TMS, and ERP products.
 
 This project is built with the **AI Blueprint**, a workflow layer, not an
 app skeleton. To start a new project, scaffold the app first in an empty folder
@@ -16,7 +16,7 @@ framework scaffolder inside a directory that already holds the blueprint files
 (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `blueprint/`); it fails
 because the directory isn't empty.
 
-New here? `README.md` explains the whole workflow.
+New here? `blueprint/README.md` explains the whole workflow.
 
 ## Read these for full context
 
@@ -106,12 +106,11 @@ checks do not make the Blueprint unusable.
 
 ## Commands
 
-For a standard Next.js project. Change or remove if you're using something else.
+For the Keycloak Multi-Product SSO Demo monorepo:
 
-- Dev server: `npm run dev` (http://localhost:3000)
-- Build: `npm run build`
-- Production server: `npm run start`
-- Lint: `npm run lint`
+- Start local infrastructure (Keycloak + PostgreSQL): `docker compose up -d`
+- Monorepo dev server (once scaffolded): `npm run dev`
+- Monorepo build (once scaffolded): `npm run build`
 
 Testing is opt-in. If this project does not already have a unit test runner, run
 `/tests` or `$tests` to add one and update this section with the real test
