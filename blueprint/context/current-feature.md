@@ -1,9 +1,8 @@
-# Current Feature
-
-> **Generated file.** Holds the one feature, fix, or rollback being built right now. Run
-> `/feature <number-or-name>` to spec a build-plan feature, or `/fix "<bug>"` for
-> an ad-hoc fix. Use `/rollback <completed-feature>` to plan a safe reversal.
-> Build one thing at a time; `/complete` archives it under
-> `blueprint/history/` and resets this file.
-
-_Nothing in progress. Run `/feature`, `/fix`, or `/rollback` to start._
+# Current feature
+#
+# Spec in progress. Empty when between features; populated by /feature, /fix, or /rollback.
+#
+# Run /feature (or /fix for an ad-hoc change, /rollback for a reversal) to write
+# the next spec here, then /implement to build it on a branch, /try to generate a
+# manual walkthrough, /check to observe the running app, and /complete to wrap
+# it up and merge.
