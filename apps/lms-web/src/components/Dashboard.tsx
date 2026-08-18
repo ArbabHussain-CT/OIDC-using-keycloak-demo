@@ -1,10 +1,43 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { AdminPanel } from './AdminPanel';
 import { TokenInspector } from './TokenInspector';
+import { ApiActivityLog } from './ApiActivityLog';
+import { Course, fetchCourses, fetchHealth } from '../services/api';
 
 export const Dashboard: React.FC = () => {
   const { isAuthenticated, user, login, logout } = useAuth();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState<boolean>(false);
+  const [coursesError, setCoursesError] = useState<string | null>(null);
+  const [apiHealth, setApiHealth] = useState<{ status: string; port: number } | null>(null);
+
+  const loadCourses = useCallback(async () => {
+    if (!isAuthenticated) return;
+    setLoadingCourses(true);
+    setCoursesError(null);
+    try {
+      const data = await fetchCourses();
+      setCourses(data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch courses from LMS API';
+      setCoursesError(msg);
+    } finally {
+      setLoadingCourses(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    fetchHealth()
+      .then((health) => setApiHealth({ status: health.status, port: health.port }))
+      .catch(() => setApiHealth(null));
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadCourses();
+    }
+  }, [isAuthenticated, loadCourses]);
 
   if (!isAuthenticated) {
     return (
@@ -40,6 +73,8 @@ export const Dashboard: React.FC = () => {
             <p>Dynamic permissions for standard learners (<code>lms-user</code>) and course managers (<code>lms-admin</code>).</p>
           </div>
         </div>
+
+        <ApiActivityLog />
       </div>
     );
   }
@@ -54,46 +89,87 @@ export const Dashboard: React.FC = () => {
               You are authenticated via Keycloak client <code>corporate-lms</code>. Explore your assigned training or view admin controls.
             </p>
           </div>
-          <button onClick={() => logout()} className="btn btn-logout-banner">
-            🚪 Sign Out of Corporate SSO
-          </button>
+          <div className="banner-actions">
+            {apiHealth ? (
+              <span className="api-status-badge api-status-online">
+                ● LMS API Online (:6011)
+              </span>
+            ) : (
+              <span className="api-status-badge api-status-offline">
+                ○ LMS API Disconnected
+              </span>
+            )}
+            <button onClick={() => logout()} className="btn btn-logout-banner">
+              🚪 Sign Out of Corporate SSO
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="dashboard-grid">
         <div className="card learner-card">
-          <h3>📖 My Active Courses</h3>
-          <div className="course-cards-list">
-            <div className="course-item">
-              <div className="course-info">
-                <h4>Information Security & Data Protection</h4>
-                <p>Mandatory annual employee security certification.</p>
-                <div className="progress-bar-container">
-                  <div className="progress-bar" style={{ width: '75%' }}></div>
-                </div>
-                <span className="progress-text">75% completed (3 of 4 modules)</span>
-              </div>
-              <button className="btn btn-outline btn-sm">Resume</button>
+          <div className="card-header-actions">
+            <div>
+              <h3>📖 Available & Enrolled Courses</h3>
+              <p className="card-subtitle">Live data fetched from Node.js API (<code>GET http://localhost:6011/api/courses</code>)</p>
             </div>
-
-            <div className="course-item">
-              <div className="course-info">
-                <h4>Microservices & Distributed Systems</h4>
-                <p>Enterprise backend architecture patterns.</p>
-                <div className="progress-bar-container">
-                  <div className="progress-bar" style={{ width: '30%' }}></div>
-                </div>
-                <span className="progress-text">30% completed (1 of 3 modules)</span>
-              </div>
-              <button className="btn btn-outline btn-sm">Resume</button>
-            </div>
+            <button
+              onClick={() => loadCourses()}
+              disabled={loadingCourses}
+              className="btn btn-sm btn-outline"
+            >
+              {loadingCourses ? '⏳ Refreshing...' : '🔄 Refresh API Data'}
+            </button>
           </div>
+
+          {coursesError && (
+            <div className="error-alert">
+              ⚠️ <strong>API Error:</strong> {coursesError}
+            </div>
+          )}
+
+          {loadingCourses && courses.length === 0 ? (
+            <div className="loading-placeholder">Loading course catalog from LMS API...</div>
+          ) : (
+            <div className="course-cards-list">
+              {courses.map((course, idx) => (
+                <div key={course.id} className="course-item">
+                  <div className="course-info">
+                    <div className="course-title-row">
+                      <h4>{course.title}</h4>
+                      <span className="category-tag">{course.category}</span>
+                    </div>
+                    <p className="course-meta">
+                      ⏱ Duration: <strong>{course.duration}</strong> • 👥 {course.studentsCount} enrolled
+                      {course.createdBy && (
+                        <span> • Published by: <code>{course.createdBy}</code></span>
+                      )}
+                    </p>
+                    <div className="progress-bar-container">
+                      <div
+                        className="progress-bar"
+                        style={{ width: idx === 0 ? '75%' : idx === 1 ? '30%' : '0%' }}
+                      ></div>
+                    </div>
+                    <span className="progress-text">
+                      {idx === 0 ? '75% completed (3 of 4 modules)' : idx === 1 ? '30% completed' : 'Ready to start'}
+                    </span>
+                  </div>
+                  <button className="btn btn-outline btn-sm">
+                    {idx === 0 ? 'Resume' : idx === 1 ? 'Continue' : 'Start Course'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <AdminPanel />
+        <AdminPanel onCourseCreated={loadCourses} />
       </div>
 
       <TokenInspector />
+
+      <ApiActivityLog />
     </div>
   );
 };
