@@ -16,10 +16,12 @@
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "infra:logs": "docker compose logs -f",
-    "infra:restart": "docker compose restart"
+    "infra:restart": "docker compose restart",
+    "realm:setup": "tsx scripts/setup-realm.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
+    "tsx": "^4.23.12",
     "turbo": "^2.4.4",
     "typescript": "^5.8.2"
   },

@@ -1,0 +1,136 @@
+{
+  "id": "corporate",
+  "realm": "corporate",
+  "displayName": "Corporate Single Sign-On",
+  "displayNameHtml": "<b>Corporate</b> SSO",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "employee",
+        "description": "Base corporate employee access across all systems"
+      },
+      {
+        "name": "manager",
+        "description": "Department manager with supervisory access"
+      },
+      {
+        "name": "lms-user",
+        "description": "Standard user access to Corporate LMS"
+      },
+      {
+        "name": "lms-admin",
+        "description": "Administrative access to Corporate LMS"
+      },
+      {
+        "name": "tms-user",
+        "description": "Standard user access to Corporate TMS"
+      },
+      {
+        "name": "tms-admin",
+        "description": "Administrative access to Corporate TMS"
+      },
+      {
+        "name": "erp-user",
+        "description": "Standard user access to Corporate ERP"
+      },
+      {
+        "name": "erp-admin",
+        "description": "Administrative access to Corporate ERP"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "Employees",
+      "path": "/Employees",
+      "realmRoles": ["employee"]
+    },
+    {
+      "name": "Engineering",
+      "path": "/Engineering",
+      "realmRoles": ["employee", "lms-user", "tms-user", "erp-user"]
+    },
+    {
+      "name": "Executive",
+      "path": "/Executive",
+      "realmRoles": ["employee", "manager", "lms-admin", "tms-admin", "erp-admin"]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@company.com",
+      "firstName": "Alice",
+      "lastName": "Corporate",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "manager",
+        "lms-user",
+        "tms-user",
+        "erp-user"
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@company.com",
+      "firstName": "Bob",
+      "lastName": "Corporate",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "lms-user",
+        "lms-admin",
+        "tms-user"
+      ]
+    },
+    {
+      "username": "charlie",
+      "enabled": true,
+      "email": "charlie@company.com",
+      "firstName": "Charlie",
+      "lastName": "Corporate",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "employee",
+        "erp-admin",
+        "erp-user"
+      ]
+    }
+  ]
+}

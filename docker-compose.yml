@@ -23,7 +23,7 @@ services:
     image: quay.io/keycloak/keycloak:26.1
     container_name: keycloak-demo-auth
     restart: unless-stopped
-    command: start-dev --health-enabled=true
+    command: start-dev --import-realm --health-enabled=true
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
@@ -40,6 +40,8 @@ services:
       KC_HTTP_ENABLED: "true"
     ports:
       - "6080:8080"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
     depends_on:
       postgres:
         condition: service_healthy
