@@ -96,6 +96,34 @@
         "post.logout.redirect.uris": "http://localhost:6001/*##+",
         "pkce.code.challenge.method": "S256"
       }
+    },
+    {
+      "clientId": "corporate-tms",
+      "name": "Corporate TMS Web",
+      "description": "OIDC client for Corporate TMS React Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "baseUrl": "http://localhost:6002",
+      "rootUrl": "http://localhost:6002",
+      "redirectUris": [
+        "http://localhost:6002/*",
+        "http://127.0.0.1:6002/*"
+      ],
+      "webOrigins": [
+        "http://localhost:6002",
+        "http://127.0.0.1:6002",
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:6002/*##+",
+        "pkce.code.challenge.method": "S256"
+      }
     }
   ],
   "users": [
