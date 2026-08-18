@@ -42,7 +42,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - Keycloak service & AuthContext provider** - Install `keycloak-js` in `apps/lms-web` and implement `keycloak.ts` and `AuthProvider.tsx` exposing `isAuthenticated`, `user`, `token`, `login`, `logout`, and `hasRole`. *Done when:* `npm run build --filter=lms-web` passes and AuthProvider initializes without errors.
-- [ ] **Step 2 - Corporate Navigation & Auth header** - Build `Navbar.tsx` and `UserProfile.tsx` with SSO login/logout buttons, cross-product links, and active identity display. *Done when:* Unauthenticated visitors see "Sign In" and authenticated users see profile avatar, name, and role badges.
+- [x] **Step 2 - Corporate Navigation & Auth header** - Build `Navbar.tsx` and `UserProfile.tsx` with SSO login/logout buttons, cross-product links, and active identity display. *Done when:* Unauthenticated visitors see "Sign In" and authenticated users see profile avatar, name, and role badges.
 - [ ] **Step 3 - Role-gated dashboard & JWT inspector** - Build `Dashboard.tsx` with course list, `AdminCourseManager.tsx` gated by `lms-admin`, and `TokenInspector.tsx` showing active claims. *Done when:* Alice sees learner dashboard and Bob sees admin controls; decoded token claims are inspectable.
 - [ ] **Step 4 - Live browser verification & build validation** - Run `npm run typecheck` and `npm run build`, start `lms-web` on `:6001`, and verify authentication flow against Keycloak. *Done when:* `curl -I http://localhost:6001` returns HTTP 200 and build succeeds cleanly.
 
