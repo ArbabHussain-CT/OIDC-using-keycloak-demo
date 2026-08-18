@@ -6,7 +6,7 @@
 * [x] 2. **Local infrastructure** - configure Docker Compose for Keycloak and PostgreSQL using the 6000-series ports
 * [x] 3. **Corporate Keycloak realm** - create the corporate realm, initial users, groups, roles, and base identity configuration
 * [x] 4. **LMS Keycloak client** - configure a dedicated OIDC client for the Corporate LMS frontend
-* [ ] 5. **TMS Keycloak client** - configure a dedicated OIDC client for the Corporate TMS frontend
+* [x] 5. **TMS Keycloak client** - configure a dedicated OIDC client for the Corporate TMS frontend
 * [ ] 6. **ERP Keycloak client** - configure a dedicated OIDC client for the Corporate ERP frontend
 * [ ] 7. **LMS frontend authentication** - integrate the LMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
 * [ ] 8. **LMS backend authentication** - configure the independent LMS Node.js API to validate Keycloak access tokens without owning user authentication
