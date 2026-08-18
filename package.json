@@ -26,7 +26,8 @@
     "test:centralized-logout": "NODE_ENV=test tsx scripts/test-centralized-logout.ts",
     "test:roles-permissions": "NODE_ENV=test tsx scripts/test-roles-permissions.ts",
     "test:identity-mapping": "NODE_ENV=test tsx scripts/test-user-identity-mapping.ts",
-    "test:token-claims": "NODE_ENV=test tsx scripts/test-token-claims.ts"
+    "test:token-claims": "NODE_ENV=test tsx scripts/test-token-claims.ts",
+    "test:error-handling": "NODE_ENV=test tsx scripts/test-error-handling.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",

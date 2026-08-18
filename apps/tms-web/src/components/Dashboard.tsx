@@ -4,7 +4,9 @@ import { AdminPanel } from './AdminPanel';
 import { TokenInspector } from './TokenInspector';
 import { RoleMatrix } from './RoleMatrix';
 import { IdentityMappingView } from './IdentityMappingView';
+import { AuthErrorSimulator } from './AuthErrorSimulator';
 import { ApiActivityLog } from './ApiActivityLog';
+
 
 
 import { Ticket, fetchTickets, createTicket, fetchHealth } from '../services/api';
@@ -248,7 +250,10 @@ export const Dashboard: React.FC = () => {
 
       <IdentityMappingView />
 
+      <AuthErrorSimulator />
+
       <ApiActivityLog />
+
 
     </div>
   );
