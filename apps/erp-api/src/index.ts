@@ -4,6 +4,8 @@ import { PRODUCT_PORTS, ApiHealthResponse } from '@corporate-sso/shared-types';
 import { requireAuth } from './auth/middleware.js';
 import { requisitionsRouter } from './routes/requisitions.js';
 import { ledgerRouter } from './routes/ledger.js';
+import { userRouter } from './routes/user.js';
+
 
 const app = express();
 const PORT = Number(process.env.PORT) || PRODUCT_PORTS.ERP_API;
@@ -38,6 +40,10 @@ app.use('/api/requisitions', requisitionsRouter);
 
 // Financial General Ledger routes (requires erp-admin role)
 app.use('/api/ledger', ledgerRouter);
+
+// User identity mapping routes
+app.use('/api/user', userRouter);
+
 
 // Global 404 handler
 app.use((req: Request, res: Response) => {

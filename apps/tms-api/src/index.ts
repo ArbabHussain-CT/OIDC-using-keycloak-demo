@@ -3,6 +3,7 @@ import cors from 'cors';
 import { PRODUCT_PORTS, ApiHealthResponse } from '@corporate-sso/shared-types';
 import { requireAuth } from './auth/middleware.js';
 import ticketsRouter from './routes/tickets.js';
+import { userRouter } from './routes/user.js';
 
 const app = express();
 const port = PRODUCT_PORTS.TMS_API;
@@ -31,6 +32,10 @@ app.get('/api/me', requireAuth, (req, res) => {
 
 // Protected tickets router
 app.use('/api/tickets', requireAuth, ticketsRouter);
+
+// User identity mapping router
+app.use('/api/user', userRouter);
+
 
 app.listen(port, () => {
   console.log(`[TMS API] Server running on http://localhost:${port}`);

@@ -14,7 +14,8 @@ export interface Requisition {
   createdAt: string;
 }
 
-const requisitions: Requisition[] = [
+export const requisitions: Requisition[] = [
+
   {
     id: 'erp-req-1',
     poNumber: 'PO-8942',
