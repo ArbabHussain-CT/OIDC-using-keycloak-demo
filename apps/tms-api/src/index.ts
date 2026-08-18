@@ -1,39 +1,37 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import { ApiHealthResponse, PRODUCT_PORTS } from '@corporate-sso/shared-types';
-
-dotenv.config();
+import { PRODUCT_PORTS, ApiHealthResponse } from '@corporate-sso/shared-types';
+import { requireAuth } from './auth/middleware.js';
+import ticketsRouter from './routes/tickets.js';
 
 const app = express();
-const PORT = Number(process.env.PORT) || PRODUCT_PORTS.TMS_API;
+const port = PRODUCT_PORTS.TMS_API;
 
 app.use(cors());
 app.use(express.json());
 
+// Public health check
 app.get('/health', (_req, res) => {
-  const response: ApiHealthResponse = {
+  const health: ApiHealthResponse = {
     status: 'ok',
-    app: 'corporate-tms-api',
-    port: PORT,
+    app: 'TMS Backend API',
+    port,
     timestamp: new Date().toISOString(),
   };
-  res.json(response);
+  res.json(health);
 });
 
-app.get('/', (_req, res) => {
+// Authenticated user profile identity from Keycloak token
+app.get('/api/me', requireAuth, (req, res) => {
   res.json({
-    name: 'Corporate TMS API',
-    version: '1.0.0',
-    port: PORT,
-    endpoints: ['/health', '/me', '/training-plans'],
+    authenticated: true,
+    user: req.user,
   });
 });
 
-if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`[TMS API] Running on http://localhost:${PORT}`);
-  });
-}
+// Protected tickets router
+app.use('/api/tickets', requireAuth, ticketsRouter);
 
-export default app;
+app.listen(port, () => {
+  console.log(`[TMS API] Server running on http://localhost:${port}`);
+});
