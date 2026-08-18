@@ -1,30 +1,115 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
-
-interface LedgerEntry {
-  id: string;
-  account: string;
-  description: string;
-  amount: number;
-  type: 'CREDIT' | 'DEBIT';
-  department: string;
-  approvedBy: string;
-}
-
-const INITIAL_LEDGER: LedgerEntry[] = [
-  { id: 'erp-l1', account: 'GL-1040 (IT Infra)', description: 'AWS Production Cloud Compute & DB Cluster', amount: 14250.00, type: 'DEBIT', department: 'Engineering', approvedBy: 'charlie' },
-  { id: 'erp-l2', account: 'GL-2100 (Licensing)', description: 'Keycloak SSO Enterprise Support & SLAs', amount: 8500.00, type: 'DEBIT', department: 'Security', approvedBy: 'charlie' },
-  { id: 'erp-l3', account: 'GL-4000 (Revenue)', description: 'Q3 Enterprise LMS Platform Licensing', amount: 95000.00, type: 'CREDIT', department: 'Operations', approvedBy: 'Executive Team' },
-];
+import { LedgerEntry, fetchLedger, postLedgerEntry, ApiError } from '../services/api';
 
 export const AdminPanel: React.FC = () => {
-  const { hasRole, user } = useAuth();
+  const { hasRole, user, isAuthenticated } = useAuth();
   const isAdmin = hasRole('erp-admin');
-  const [ledger, setLedger] = useState<LedgerEntry[]>(INITIAL_LEDGER);
+  const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+  const [loadingLedger, setLoadingLedger] = useState(false);
   const [newDesc, setNewDesc] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [newType, setNewType] = useState<'DEBIT' | 'CREDIT'>('DEBIT');
   const [newDept, setNewDept] = useState('Engineering');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const loadLedger = useCallback(async () => {
+    if (!isAuthenticated || !isAdmin) return;
+    setLoadingLedger(true);
+    try {
+      const data = await fetchLedger();
+      setLedger(data);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setStatusMessage({
+          type: 'error',
+          text: `❌ HTTP ${err.status}: ${err.message}`,
+        });
+      }
+    } finally {
+      setLoadingLedger(false);
+    }
+  }, [isAuthenticated, isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin) {
+      loadLedger();
+    }
+  }, [isAdmin, loadLedger]);
+
+  const handleAddLedger = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDesc.trim() || !newAmount) return;
+
+    setIsSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      const entry = await postLedgerEntry({
+        account: 'GL-5200 (Operations)',
+        description: newDesc.trim(),
+        amount: parseFloat(newAmount) || 0,
+        type: newType,
+        department: newDept,
+      });
+
+      setStatusMessage({
+        type: 'success',
+        text: `✓ General Ledger entry "${entry.description}" posted successfully!`,
+      });
+      setNewDesc('');
+      setNewAmount('');
+      loadLedger();
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setStatusMessage({
+          type: 'error',
+          text: `❌ HTTP ${err.status}: ${err.message}`,
+        });
+      } else {
+        setStatusMessage({
+          type: 'error',
+          text: '❌ Failed to post ledger entry',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleTestUnauthorizedLedger = async () => {
+    setIsSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      await postLedgerEntry({
+        account: 'GL-9999 (Unauthorized)',
+        description: 'Unauthorized Financial Transaction Attempt',
+        amount: 50000.00,
+        type: 'DEBIT',
+        department: 'Executive',
+      });
+      setStatusMessage({
+        type: 'success',
+        text: 'Posted unexpectedly without admin role',
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setStatusMessage({
+          type: 'error',
+          text: `🛡️ Backend Enforced: HTTP ${err.status} - ${err.message}`,
+        });
+      } else {
+        setStatusMessage({
+          type: 'error',
+          text: '❌ Request failed',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   if (!isAdmin) {
     return (
@@ -35,30 +120,27 @@ export const AdminPanel: React.FC = () => {
             <h4>Financial Controller Restricted</h4>
             <p>
               Your account (<strong>{user?.username}</strong>) does not have the <code>erp-admin</code> role.
-              To audit general ledgers and approve fiscal transactions, sign in as <strong>Charlie</strong> (<code>charlie / password123</code>).
+              General Ledger posting is protected on both frontend and backend (<code>GET / POST /api/ledger</code>).
             </p>
+            <div className="test-auth-action">
+              <button
+                onClick={handleTestUnauthorizedLedger}
+                disabled={isSubmitting}
+                className="btn btn-sm btn-outline btn-test-forbidden"
+              >
+                {isSubmitting ? 'Testing...' : '⚡ Test Unauthorized Ledger Post (Verify 403 Forbidden)'}
+              </button>
+            </div>
+            {statusMessage && (
+              <div className={`status-banner status-${statusMessage.type}`}>
+                {statusMessage.text}
+              </div>
+            )}
           </div>
         </div>
       </div>
     );
   }
-
-  const handleAddLedger = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newDesc.trim() || !newAmount) return;
-    const entry: LedgerEntry = {
-      id: `erp-l-${Date.now()}`,
-      account: 'GL-5200 (Operations)',
-      description: newDesc.trim(),
-      amount: parseFloat(newAmount) || 0,
-      type: newType,
-      department: newDept,
-      approvedBy: user?.username || 'controller',
-    };
-    setLedger([entry, ...ledger]);
-    setNewDesc('');
-    setNewAmount('');
-  };
 
   return (
     <div className="card admin-card">
@@ -70,13 +152,18 @@ export const AdminPanel: React.FC = () => {
         <span className="text-muted">Role: <code>erp-admin</code> verified</span>
       </div>
 
+      <p className="card-subtitle">
+        Post and audit real-time fiscal lines on the ERP API (<code>GET / POST http://localhost:6013/api/ledger</code>).
+      </p>
+
       <form onSubmit={handleAddLedger} className="admin-form">
         <input
           type="text"
-          placeholder="Fiscal line item (e.g., Datacenter Cooling Service)"
+          placeholder="Fiscal line item description..."
           value={newDesc}
           onChange={(e) => setNewDesc(e.target.value)}
           className="form-input"
+          disabled={isSubmitting}
         />
         <input
           type="number"
@@ -84,23 +171,41 @@ export const AdminPanel: React.FC = () => {
           value={newAmount}
           onChange={(e) => setNewAmount(e.target.value)}
           className="form-input"
-          style={{ maxWidth: '130px' }}
+          style={{ maxWidth: '120px' }}
+          disabled={isSubmitting}
         />
         <select
           value={newType}
           onChange={(e) => setNewType(e.target.value as 'DEBIT' | 'CREDIT')}
           className="form-select"
+          disabled={isSubmitting}
         >
           <option value="DEBIT">DEBIT</option>
           <option value="CREDIT">CREDIT</option>
         </select>
-        <button type="submit" className="btn btn-primary">
-          Post Entry
+        <button type="submit" disabled={isSubmitting} className="btn btn-primary">
+          {isSubmitting ? 'Posting...' : 'Post Entry'}
         </button>
       </form>
 
+      {statusMessage && (
+        <div className={`status-banner status-${statusMessage.type}`}>
+          {statusMessage.text}
+        </div>
+      )}
+
       <div className="admin-course-list">
-        <h4>Audited General Ledger Lines ({ledger.length})</h4>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+          <h4>Audited General Ledger Lines ({ledger.length})</h4>
+          <button
+            onClick={() => loadLedger()}
+            disabled={loadingLedger}
+            className="btn btn-sm btn-outline"
+          >
+            {loadingLedger ? 'Loading...' : '🔄 Refresh Ledger'}
+          </button>
+        </div>
+
         <div className="table-responsive">
           <table className="data-table">
             <thead>
