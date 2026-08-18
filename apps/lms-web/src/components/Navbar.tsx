@@ -31,7 +31,7 @@ export const Navbar: React.FC = () => {
           ) : isAuthenticated ? (
             <div className="auth-user-bar">
               <UserProfile />
-              <button onClick={() => logout()} className="btn btn-outline">
+              <button onClick={() => logout()} className="btn btn-logout">
                 Sign Out
               </button>
             </div>

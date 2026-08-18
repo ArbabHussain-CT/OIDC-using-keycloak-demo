@@ -6,4 +6,18 @@ const keycloak = new Keycloak({
   clientId: 'corporate-lms',
 });
 
+let initPromise: Promise<boolean> | null = null;
+
+export const initKeycloak = (): Promise<boolean> => {
+  if (!initPromise) {
+    initPromise = keycloak.init({
+      onLoad: 'check-sso',
+      pkceMethod: 'S256',
+      silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
+      checkLoginIframe: false,
+    });
+  }
+  return initPromise;
+};
+
 export default keycloak;
