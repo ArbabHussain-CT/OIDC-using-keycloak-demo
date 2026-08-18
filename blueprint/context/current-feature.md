@@ -43,7 +43,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - Keycloak service & AuthContext provider** - Install `keycloak-js` in `apps/erp-web`, create `public/silent-check-sso.html`, and implement `src/services/keycloak.ts` and `src/context/AuthContext.tsx` with singleton initialization. *Done when:* `npm run build --filter=erp-web` passes and AuthProvider initializes without errors.
-- [ ] **Step 2 - Corporate Navigation & Auth header** - Build `Navbar.tsx` and `UserProfile.tsx` with SSO login/logout buttons, cross-product links, and active identity display. *Done when:* Unauthenticated visitors see "Sign In" and authenticated users see profile avatar, name, and role badges.
+- [x] **Step 2 - Corporate Navigation & Auth header** - Build `Navbar.tsx` and `UserProfile.tsx` with SSO login/logout buttons, cross-product links, and active identity display. *Done when:* Unauthenticated visitors see "Sign In" and authenticated users see profile avatar, name, and role badges.
 - [ ] **Step 3 - Role-gated dashboard & JWT inspector** - Build `Dashboard.tsx` with expense/purchase list, `AdminPanel.tsx` gated by `erp-admin`, and `TokenInspector.tsx` showing active claims. *Done when:* Standard users see expense reports and financial admins see ledger controls; decoded token claims are inspectable.
 - [ ] **Step 4 - Live browser verification & build validation** - Run `npm run typecheck` and `npm run build`, start `erp-web` on `:6003`, and verify authentication flow against Keycloak. *Done when:* `curl -I http://localhost:6003` returns HTTP 200 and build succeeds cleanly.
 
