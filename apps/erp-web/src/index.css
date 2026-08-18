@@ -183,6 +183,13 @@ body {
   color: #92400e;
 }
 
+.role-manager {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #d8b4fe;
+}
+
+
 .auth-loading-pill {
   font-size: 0.875rem;
   color: var(--text-muted);

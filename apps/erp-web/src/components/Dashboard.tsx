@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { AdminPanel } from './AdminPanel';
 import { TokenInspector } from './TokenInspector';
+import { RoleMatrix } from './RoleMatrix';
 import { ApiActivityLog } from './ApiActivityLog';
+
 import { Requisition, fetchRequisitions, createRequisition, fetchHealth } from '../services/api';
 
 export const Dashboard: React.FC = () => {
@@ -252,7 +254,10 @@ export const Dashboard: React.FC = () => {
 
       <TokenInspector />
 
+      <RoleMatrix />
+
       <ApiActivityLog />
     </div>
   );
 };
+

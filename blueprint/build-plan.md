@@ -20,7 +20,7 @@
 * [x] 16. **Cross-application SSO** - demonstrate logging into LMS once and accessing TMS and ERP without entering credentials again
 * [x] 17. **Independent application sessions** - demonstrate that each product maintains its own application session/token state while trusting the same Keycloak identity
 * [x] 18. **Centralized logout** - implement Keycloak logout and demonstrate the effect across LMS, TMS, and ERP
-* [ ] 19. **Corporate roles and permissions** - demonstrate common corporate roles and product-specific roles across all three products
+* [x] 19. **Corporate roles and permissions** - demonstrate common corporate roles and product-specific roles across all three products
 * [ ] 20. **User identity mapping** - demonstrate how each independent backend identifies the same Keycloak user without maintaining separate login credentials
 * [ ] 21. **Token and claims demonstration** - expose development-only authentication information showing issuer, subject, client, audience, expiry, scopes, and roles
 * [ ] 22. **Error and expiry handling** - demonstrate unauthenticated requests, expired tokens, invalid tokens, insufficient permissions, and redirect-to-login behavior
