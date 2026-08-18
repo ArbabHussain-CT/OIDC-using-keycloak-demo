@@ -39,11 +39,27 @@ export const Dashboard: React.FC = () => {
     }
   }, [isAuthenticated, loadCourses]);
 
+  const [loggedOutBanner, setLoggedOutBanner] = useState<boolean>(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('logged_out') === 'true') {
+      setLoggedOutBanner(true);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
   if (!isAuthenticated) {
     return (
       <div className="landing-container">
+        {loggedOutBanner && (
+          <div className="status-banner status-success" style={{ textAlign: 'center', padding: '0.85rem' }}>
+            🚪 <strong>Signed Out:</strong> You have successfully logged out of Corporate SSO. Your session has been revoked across all corporate applications.
+          </div>
+        )}
         <div className="hero-section">
           <div className="hero-badge">Corporate SSO Product 1 of 3</div>
+
           <h1 className="hero-title">Corporate Learning Management System</h1>
           <p className="hero-subtitle">
             Access enterprise training modules, track skill certifications, and complete compliance courses
