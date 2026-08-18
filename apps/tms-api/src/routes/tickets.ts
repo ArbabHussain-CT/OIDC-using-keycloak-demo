@@ -50,7 +50,8 @@ const initialTickets: Ticket[] = [
   },
 ];
 
-const tickets: Ticket[] = [...initialTickets];
+export const tickets: Ticket[] = [...initialTickets];
+
 
 const router = Router();
 

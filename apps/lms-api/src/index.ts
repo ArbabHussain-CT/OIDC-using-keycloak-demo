@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { ApiHealthResponse, PRODUCT_PORTS } from '@corporate-sso/shared-types';
 import { requireAuth } from './auth/middleware.js';
 import courseRoutes from './routes/courses.js';
+import { userRouter } from './routes/user.js';
+
 
 dotenv.config();
 
@@ -44,6 +46,10 @@ app.get('/api/me', requireAuth, (req, res) => {
 
 // Course routes
 app.use('/api/courses', courseRoutes);
+
+// Identity mapping user routes
+app.use('/api/user', userRouter);
+
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
