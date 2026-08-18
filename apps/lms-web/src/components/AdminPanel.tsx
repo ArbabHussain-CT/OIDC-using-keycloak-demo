@@ -1,26 +1,86 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { createCourse, ApiError } from '../services/api';
 
-interface Course {
-  id: string;
-  title: string;
-  category: string;
-  duration: string;
-  studentsCount: number;
+interface AdminPanelProps {
+  onCourseCreated?: () => void;
 }
 
-const INITIAL_COURSES: Course[] = [
-  { id: 'c1', title: 'Corporate Security & Compliance 2026', category: 'Security', duration: '2 hours', studentsCount: 48 },
-  { id: 'c2', title: 'Keycloak OIDC & OAuth2 Architecture', category: 'Engineering', duration: '4 hours', studentsCount: 29 },
-  { id: 'c3', title: 'Executive Management & Leadership', category: 'Leadership', duration: '6 hours', studentsCount: 14 },
-];
-
-export const AdminPanel: React.FC = () => {
+export const AdminPanel: React.FC<AdminPanelProps> = ({ onCourseCreated }) => {
   const { hasRole, user } = useAuth();
   const isAdmin = hasRole('lms-admin');
-  const [courses, setCourses] = useState<Course[]>(INITIAL_COURSES);
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState('Engineering');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+
+    setIsSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      const course = await createCourse({
+        title: newTitle.trim(),
+        category: newCategory,
+        duration: '3 hours',
+      });
+
+      setStatusMessage({
+        type: 'success',
+        text: `✓ Course "${course.title}" successfully published to Node.js LMS API!`,
+      });
+      setNewTitle('');
+      if (onCourseCreated) {
+        onCourseCreated();
+      }
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setStatusMessage({
+          type: 'error',
+          text: `❌ HTTP ${err.status} ${err.message}`,
+        });
+      } else {
+        setStatusMessage({
+          type: 'error',
+          text: '❌ Failed to publish course to LMS API',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleTestUnauthorizedPublish = async () => {
+    setIsSubmitting(true);
+    setStatusMessage(null);
+    try {
+      await createCourse({
+        title: 'Unauthorized Test Course by ' + (user?.username || 'user'),
+        category: 'Security',
+      });
+      setStatusMessage({
+        type: 'success',
+        text: 'Course created unexpectedly without admin role',
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setStatusMessage({
+          type: 'error',
+          text: `🛡️ Backend Enforced: HTTP ${err.status} - ${err.message}`,
+        });
+      } else {
+        setStatusMessage({
+          type: 'error',
+          text: '❌ Request failed',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   if (!isAdmin) {
     return (
@@ -31,27 +91,27 @@ export const AdminPanel: React.FC = () => {
             <h4>Admin Panel Restricted</h4>
             <p>
               Your account (<strong>{user?.username}</strong>) does not have the <code>lms-admin</code> role.
-              To manage courses, sign in as <strong>Bob</strong> (<code>bob / password123</code>).
+              Course publishing is protected on both the frontend and the backend API (<code>POST /api/courses</code>).
             </p>
+            <div className="test-auth-action">
+              <button
+                onClick={handleTestUnauthorizedPublish}
+                disabled={isSubmitting}
+                className="btn btn-sm btn-outline btn-test-forbidden"
+              >
+                {isSubmitting ? 'Testing...' : '⚡ Test Unauthorized API Call (Verify 403 Forbidden)'}
+              </button>
+            </div>
+            {statusMessage && (
+              <div className={`status-banner status-${statusMessage.type}`}>
+                {statusMessage.text}
+              </div>
+            )}
           </div>
         </div>
       </div>
     );
   }
-
-  const handleAddCourse = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    const newCourse: Course = {
-      id: `c-${Date.now()}`,
-      title: newTitle.trim(),
-      category: newCategory,
-      duration: '3 hours',
-      studentsCount: 1,
-    };
-    setCourses([newCourse, ...courses]);
-    setNewTitle('');
-  };
 
   return (
     <div className="card admin-card">
@@ -63,54 +123,40 @@ export const AdminPanel: React.FC = () => {
         <span className="text-muted">Role: <code>lms-admin</code> verified</span>
       </div>
 
-      <form onSubmit={handleAddCourse} className="admin-form">
+      <p className="card-subtitle">
+        Publishes real courses to the live LMS API (<code>POST http://localhost:6011/api/courses</code>).
+      </p>
+
+      <form onSubmit={handlePublish} className="admin-form">
         <input
           type="text"
-          placeholder="New Course Title (e.g., Cloud Architecture 101)"
+          placeholder="New Course Title (e.g., Enterprise Microservices in Go)"
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           className="form-input"
+          disabled={isSubmitting}
         />
         <select
           value={newCategory}
           onChange={(e) => setNewCategory(e.target.value)}
           className="form-select"
+          disabled={isSubmitting}
         >
           <option value="Engineering">Engineering</option>
           <option value="Security">Security</option>
           <option value="Leadership">Leadership</option>
           <option value="Design">Design</option>
         </select>
-        <button type="submit" className="btn btn-primary">
-          Publish Course
+        <button type="submit" disabled={isSubmitting} className="btn btn-primary">
+          {isSubmitting ? 'Publishing...' : 'Publish Course'}
         </button>
       </form>
 
-      <div className="admin-course-list">
-        <h4>Published Courses ({courses.length})</h4>
-        <div className="table-responsive">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Duration</th>
-                <th>Enrolled</th>
-              </tr>
-            </thead>
-            <tbody>
-              {courses.map((c) => (
-                <tr key={c.id}>
-                  <td><strong>{c.title}</strong></td>
-                  <td><span className="category-tag">{c.category}</span></td>
-                  <td>{c.duration}</td>
-                  <td>{c.studentsCount} learners</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {statusMessage && (
+        <div className={`status-banner status-${statusMessage.type}`}>
+          {statusMessage.text}
         </div>
-      </div>
+      )}
     </div>
   );
 };
