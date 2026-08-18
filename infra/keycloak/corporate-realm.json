@@ -68,6 +68,36 @@
       "realmRoles": ["employee", "manager", "lms-admin", "tms-admin", "erp-admin"]
     }
   ],
+  "clients": [
+    {
+      "clientId": "corporate-lms",
+      "name": "Corporate LMS Web",
+      "description": "OIDC client for Corporate LMS React Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "baseUrl": "http://localhost:6001",
+      "rootUrl": "http://localhost:6001",
+      "redirectUris": [
+        "http://localhost:6001/*",
+        "http://127.0.0.1:6001/*"
+      ],
+      "webOrigins": [
+        "http://localhost:6001",
+        "http://127.0.0.1:6001",
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:6001/*##+",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
   "users": [
     {
       "username": "alice",
