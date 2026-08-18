@@ -86,9 +86,9 @@ something done.
    resets `blueprint/context/current-feature.md` to its stub.
 11. **Feature commit** - `/complete` stages everything on the branch (step work
    plus the logging changes) into one conventional feature commit.
-12. **Squash-merge** - `/complete` squash-merges the branch to main (explicit yes)
-    and deletes it, so the feature lands as one commit. Then it must ask
-    separately before pushing main; merge approval does not approve a push.
+12. **Merge commit** - `/complete` merges the feature branch into master using `--no-ff` (explicit yes)
+    to maintain a clear, connected branch history graph without deleting the branch. Then it must ask
+    separately before pushing master; merge approval does not approve a push.
 13. **Release prep (optional)** - run `/release render` or `/release vercel`
     after a completed feature or milestone when you want local provider config,
     env var review, build/start checks, and a smoke-test path. `/release` must
