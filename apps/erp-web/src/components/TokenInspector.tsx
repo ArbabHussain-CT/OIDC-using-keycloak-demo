@@ -37,6 +37,8 @@ export const TokenInspector: React.FC = () => {
   let decodedPayload: Record<string, unknown> = {};
   let issuedAt = 'N/A';
   let expiresAt = 'N/A';
+  let sessionId = 'N/A';
+  let clientId = 'corporate-erp';
 
   try {
     const parts = token.split('.');
@@ -47,6 +49,14 @@ export const TokenInspector: React.FC = () => {
       }
       if (decodedPayload.exp && typeof decodedPayload.exp === 'number') {
         expiresAt = new Date(decodedPayload.exp * 1000).toLocaleTimeString();
+      }
+      if (decodedPayload.sid) {
+        sessionId = String(decodedPayload.sid);
+      } else if (decodedPayload.session_state) {
+        sessionId = String(decodedPayload.session_state);
+      }
+      if (decodedPayload.azp) {
+        clientId = String(decodedPayload.azp);
       }
     }
   } catch (e) {
@@ -59,7 +69,10 @@ export const TokenInspector: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         className="token-inspector-toggle"
       >
-        <span>🔍 Decoded JWT Token & Claims</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span>🔍 Decoded JWT Token & SSO Session Claims</span>
+          <span className="category-tag" style={{ color: '#4338ca', borderColor: '#c7d2fe' }}>Client: {clientId}</span>
+        </div>
         <span className="toggle-icon">{isOpen ? '▲' : '▼'}</span>
       </button>
 
@@ -82,9 +95,23 @@ export const TokenInspector: React.FC = () => {
           </div>
 
           <div className="claims-grid">
+            <div className="claim-box" style={{ borderLeft: '3px solid #10b981' }}>
+              <span className="claim-label">SSO Session ID (Shared sid)</span>
+              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.8125rem', color: '#065f46' }}>
+                {sessionId}
+              </span>
+            </div>
+            <div className="claim-box" style={{ borderLeft: '3px solid #4f46e5' }}>
+              <span className="claim-label">Client Audience (azp)</span>
+              <span className="claim-value" style={{ color: '#4338ca' }}>
+                {clientId} (:6003)
+              </span>
+            </div>
             <div className="claim-box">
-              <span className="claim-label">Subject (User ID)</span>
-              <span className="claim-value">{user?.id}</span>
+              <span className="claim-label">Subject (User UUID sub)</span>
+              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                {user?.id}
+              </span>
             </div>
             <div className="claim-box">
               <span className="claim-label">Username</span>
@@ -99,14 +126,14 @@ export const TokenInspector: React.FC = () => {
               <span className="claim-value">{expiresAt}</span>
             </div>
             <div className="claim-box">
-              <span className="claim-label">Email</span>
-              <span className="claim-value">{user?.email || 'N/A'}</span>
-            </div>
-            <div className="claim-box">
               <span className="claim-label">Issuer (Keycloak Realm)</span>
               <span className="claim-value">
                 {(decodedPayload.iss as string) || 'http://localhost:6080/realms/corporate'}
               </span>
+            </div>
+            <div className="claim-box">
+              <span className="claim-label">Realm Roles</span>
+              <span className="claim-value">{user?.roles.join(', ') || 'employee'}</span>
             </div>
           </div>
 

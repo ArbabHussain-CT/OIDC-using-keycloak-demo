@@ -948,3 +948,18 @@ body {
   font-size: 0.75rem;
 }
 
+.sso-badge-dot {
+  color: #10b981;
+  font-size: 0.625rem;
+  margin-left: 0.25rem;
+  display: inline-block;
+  vertical-align: middle;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+

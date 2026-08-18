@@ -17,9 +17,15 @@ export const Navbar: React.FC = () => {
         </div>
 
         <nav className="navbar-nav">
-          <a href="http://localhost:6001" className="nav-link">LMS (:6001)</a>
-          <a href="http://localhost:6002" className="nav-link active">TMS</a>
-          <a href="http://localhost:6003" className="nav-link">ERP (:6003)</a>
+          <a href="http://localhost:6001" className="nav-link" title="Open LMS with active Keycloak SSO session">
+            LMS (:6001) {isAuthenticated && <span className="sso-badge-dot" title="SSO Active">●</span>}
+          </a>
+          <a href="http://localhost:6002" className="nav-link active">
+            TMS
+          </a>
+          <a href="http://localhost:6003" className="nav-link" title="Open ERP with active Keycloak SSO session">
+            ERP (:6003) {isAuthenticated && <span className="sso-badge-dot" title="SSO Active">●</span>}
+          </a>
           <a href="http://localhost:6080" target="_blank" rel="noreferrer" className="nav-link nav-link-external">
             Keycloak IdP ↗
           </a>
@@ -45,3 +51,4 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
+
