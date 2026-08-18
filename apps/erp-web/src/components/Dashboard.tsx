@@ -1,10 +1,77 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { AdminPanel } from './AdminPanel';
 import { TokenInspector } from './TokenInspector';
+import { ApiActivityLog } from './ApiActivityLog';
+import { Requisition, fetchRequisitions, createRequisition, fetchHealth } from '../services/api';
 
 export const Dashboard: React.FC = () => {
   const { isAuthenticated, user, login, logout } = useAuth();
+  const [requisitions, setRequisitions] = useState<Requisition[]>([]);
+  const [loadingRequisitions, setLoadingRequisitions] = useState<boolean>(false);
+  const [requisitionsError, setRequisitionsError] = useState<string | null>(null);
+  const [apiHealth, setApiHealth] = useState<{ status: string; port: number } | null>(null);
+
+  // New requisition form state
+  const [newTitle, setNewTitle] = useState('');
+  const [newDept, setNewDept] = useState('Engineering');
+  const [newAmount, setNewAmount] = useState('');
+  const [newVendor, setNewVendor] = useState('Corporate Procurement');
+  const [submittingReq, setSubmittingReq] = useState(false);
+  const [reqSuccess, setReqSuccess] = useState<string | null>(null);
+
+  const loadRequisitions = useCallback(async () => {
+    if (!isAuthenticated) return;
+    setLoadingRequisitions(true);
+    setRequisitionsError(null);
+    try {
+      const data = await fetchRequisitions();
+      setRequisitions(data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch requisitions from ERP API';
+      setRequisitionsError(msg);
+    } finally {
+      setLoadingRequisitions(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    fetchHealth()
+      .then((health) => setApiHealth({ status: health.status, port: health.port }))
+      .catch(() => setApiHealth(null));
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadRequisitions();
+    }
+  }, [isAuthenticated, loadRequisitions]);
+
+  const handleCreateRequisition = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newAmount) return;
+
+    setSubmittingReq(true);
+    setReqSuccess(null);
+    try {
+      const req = await createRequisition({
+        title: newTitle.trim(),
+        department: newDept,
+        amount: parseFloat(newAmount) || 0,
+        vendor: newVendor,
+      });
+      setReqSuccess(`✓ Purchase requisition "${req.title}" submitted successfully (${req.poNumber})!`);
+      setNewTitle('');
+      setNewAmount('');
+      loadRequisitions();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to submit purchase requisition';
+      setRequisitionsError(msg);
+    } finally {
+      setSubmittingReq(false);
+      setTimeout(() => setReqSuccess(null), 4000);
+    }
+  };
 
   if (!isAuthenticated) {
     return (
@@ -40,6 +107,8 @@ export const Dashboard: React.FC = () => {
             <p>Restricted general ledger access and fiscal auditing controls for <code>erp-admin</code>.</p>
           </div>
         </div>
+
+        <ApiActivityLog />
       </div>
     );
   }
@@ -54,46 +123,120 @@ export const Dashboard: React.FC = () => {
               You are authenticated via Keycloak client <code>corporate-erp</code> on port 6003.
             </p>
           </div>
-          <button onClick={() => logout()} className="btn btn-logout-banner">
-            🚪 Sign Out of Corporate SSO
-          </button>
+          <div className="banner-actions">
+            {apiHealth ? (
+              <span className="api-status-badge api-status-online">
+                ● ERP API Online (:6013)
+              </span>
+            ) : (
+              <span className="api-status-badge api-status-offline">
+                ○ ERP API Disconnected
+              </span>
+            )}
+            <button onClick={() => logout()} className="btn btn-logout-banner">
+              🚪 Sign Out of Corporate SSO
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="dashboard-grid">
         <div className="card learner-card">
-          <h3>📦 Department Expense & Purchase Requisitions</h3>
-          <div className="course-cards-list">
-            <div className="course-item">
-              <div className="course-info">
-                <h4>Q3 Engineering Workstation Upgrades</h4>
-                <p>Purchase Order #PO-8942 • Amount: $18,400.00</p>
-                <div className="ticket-meta-row">
-                  <span className="priority-tag priority-medium">APPROVED</span>
-                  <span className="text-muted">Vendor: Dell Technologies</span>
-                </div>
-              </div>
-              <button className="btn btn-outline btn-sm">View PO</button>
+          <div className="card-header-actions">
+            <div>
+              <h3>📦 Department Expense & Purchase Requisitions</h3>
+              <p className="card-subtitle">Live data fetched from Node.js API (<code>GET http://localhost:6013/api/requisitions</code>)</p>
             </div>
-
-            <div className="course-item">
-              <div className="course-info">
-                <h4>Annual Cybersecurity Compliance Audit</h4>
-                <p>Expense Requisition #ER-1092 • Amount: $6,500.00</p>
-                <div className="ticket-meta-row">
-                  <span className="priority-tag priority-low">PROCESSING</span>
-                  <span className="text-muted">Vendor: InfoSec Auditors Ltd</span>
-                </div>
-              </div>
-              <button className="btn btn-outline btn-sm">View PO</button>
-            </div>
+            <button
+              onClick={() => loadRequisitions()}
+              disabled={loadingRequisitions}
+              className="btn btn-sm btn-outline"
+            >
+              {loadingRequisitions ? '⏳ Refreshing...' : '🔄 Refresh API Data'}
+            </button>
           </div>
+
+          {requisitionsError && (
+            <div className="error-alert">
+              ⚠️ <strong>API Error:</strong> {requisitionsError}
+            </div>
+          )}
+
+          {reqSuccess && (
+            <div className="status-banner status-success">
+              {reqSuccess}
+            </div>
+          )}
+
+          {/* Quick Submit Form */}
+          <form onSubmit={handleCreateRequisition} className="admin-form" style={{ marginTop: '0.25rem' }}>
+            <input
+              type="text"
+              placeholder="Requisition item description..."
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              className="form-input"
+              disabled={submittingReq}
+            />
+            <input
+              type="number"
+              placeholder="Amount ($)"
+              value={newAmount}
+              onChange={(e) => setNewAmount(e.target.value)}
+              className="form-input"
+              style={{ maxWidth: '110px' }}
+              disabled={submittingReq}
+            />
+            <select
+              value={newDept}
+              onChange={(e) => setNewDept(e.target.value)}
+              className="form-select"
+              disabled={submittingReq}
+            >
+              <option value="Engineering">Engineering</option>
+              <option value="Security">Security</option>
+              <option value="Operations">Operations</option>
+              <option value="Finance">Finance</option>
+            </select>
+            <button type="submit" disabled={submittingReq} className="btn btn-primary btn-sm">
+              {submittingReq ? 'Submitting...' : '+ Submit PO'}
+            </button>
+          </form>
+
+          {loadingRequisitions && requisitions.length === 0 ? (
+            <div className="loading-placeholder">Loading requisitions from ERP API...</div>
+          ) : (
+            <div className="course-cards-list">
+              {requisitions.map((req) => (
+                <div key={req.id} className="course-item">
+                  <div className="course-info">
+                    <div className="course-title-row">
+                      <h4>{req.title}</h4>
+                      <span className="category-tag">{req.poNumber}</span>
+                    </div>
+                    <p className="course-meta">
+                      Dept: <strong>{req.department}</strong> • Requester: <code>{req.requester}</code> • Vendor: <em>{req.vendor}</em>
+                    </p>
+                    <div className="ticket-meta-row">
+                      <span className="priority-tag priority-medium">${req.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      <span className={`status-tag status-${req.status.toLowerCase()}`}>{req.status}</span>
+                      <span className="text-muted" style={{ fontSize: '0.6875rem' }}>
+                        {new Date(req.createdAt).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <AdminPanel />
       </div>
 
       <TokenInspector />
+
+      <ApiActivityLog />
     </div>
   );
 };
