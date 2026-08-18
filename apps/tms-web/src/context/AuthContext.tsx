@@ -112,12 +112,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = async () => {
     try {
       await keycloak.logout({
-        redirectUri: window.location.origin + '/',
+        redirectUri: window.location.origin + '/?logged_out=true',
       });
     } catch (err) {
       console.error('[TMS Auth] logout error:', err);
     }
   };
+
 
   const hasRole = (role: string): boolean => {
     if (!user || !user.roles) return false;
