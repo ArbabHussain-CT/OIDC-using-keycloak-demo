@@ -84,16 +84,18 @@
       "baseUrl": "http://localhost:6001",
       "rootUrl": "http://localhost:6001",
       "redirectUris": [
+        "http://localhost:6001",
         "http://localhost:6001/*",
+        "http://127.0.0.1:6001",
         "http://127.0.0.1:6001/*"
       ],
       "webOrigins": [
         "http://localhost:6001",
         "http://127.0.0.1:6001",
-        "+"
+        "*"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:6001/*##+",
+        "post.logout.redirect.uris": "http://localhost:6001/*##http://localhost:6001##+",
         "pkce.code.challenge.method": "S256"
       }
     },
@@ -112,16 +114,18 @@
       "baseUrl": "http://localhost:6002",
       "rootUrl": "http://localhost:6002",
       "redirectUris": [
+        "http://localhost:6002",
         "http://localhost:6002/*",
+        "http://127.0.0.1:6002",
         "http://127.0.0.1:6002/*"
       ],
       "webOrigins": [
         "http://localhost:6002",
         "http://127.0.0.1:6002",
-        "+"
+        "*"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:6002/*##+",
+        "post.logout.redirect.uris": "http://localhost:6002/*##http://localhost:6002##+",
         "pkce.code.challenge.method": "S256"
       }
     },
@@ -140,16 +144,18 @@
       "baseUrl": "http://localhost:6003",
       "rootUrl": "http://localhost:6003",
       "redirectUris": [
+        "http://localhost:6003",
         "http://localhost:6003/*",
+        "http://127.0.0.1:6003",
         "http://127.0.0.1:6003/*"
       ],
       "webOrigins": [
         "http://localhost:6003",
         "http://127.0.0.1:6003",
-        "+"
+        "*"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:6003/*##+",
+        "post.logout.redirect.uris": "http://localhost:6003/*##http://localhost:6003##+",
         "pkce.code.challenge.method": "S256"
       }
     }
