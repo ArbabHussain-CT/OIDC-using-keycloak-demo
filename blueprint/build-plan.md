@@ -3,7 +3,7 @@
 ## MVP - Corporate Multi-Product SSO
 
 * [x] 1. **Monorepo foundation** - create the Turborepo workspace containing three independent products, each with a separate frontend and backend
-* [ ] 2. **Local infrastructure** - configure Docker Compose for Keycloak and PostgreSQL using the 6000-series ports
+* [x] 2. **Local infrastructure** - configure Docker Compose for Keycloak and PostgreSQL using the 6000-series ports
 * [ ] 3. **Corporate Keycloak realm** - create the corporate realm, initial users, groups, roles, and base identity configuration
 * [ ] 4. **LMS Keycloak client** - configure a dedicated OIDC client for the Corporate LMS frontend
 * [ ] 5. **TMS Keycloak client** - configure a dedicated OIDC client for the Corporate TMS frontend
