@@ -1,0 +1,24 @@
+name: keycloak-demo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: keycloak-demo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak_password
+    ports:
+      - "6043:5432"
+    volumes:
+      - keycloak-demo-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  keycloak-demo-postgres-data:
+    name: keycloak-demo-postgres-data
