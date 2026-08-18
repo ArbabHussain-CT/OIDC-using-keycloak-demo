@@ -1,0 +1,4 @@
+{
+  "extends": "@corporate-sso/tsconfig/react.json",
+  "include": ["src"]
+}
