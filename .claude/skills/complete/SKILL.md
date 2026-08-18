@@ -116,10 +116,8 @@ and tests, must pass first.
 
 ## Step 3 - merge
 
-1. Squash-merge the branch into main, only with the user's explicit go-ahead, so
-   the feature lands as one clean commit regardless of how many checkpoints the
-   branch carried.
-2. Delete the branch after a clean merge.
+1. Squash-merge (or `--no-ff` merge per project convention) the branch into main, only with the user's explicit go-ahead.
+2. Preserve the feature branch (do NOT delete the branch with `git branch -d`).
 3. Stop and ask whether to push local `main` to its upstream. The merge approval
    does not count as push approval.
 4. Push main only after a separate explicit yes to push main in the current chat.
