@@ -4,16 +4,24 @@ import { useAuth } from '../context/AuthContext';
 export const TokenInspector: React.FC = () => {
   const { token, user, isAuthenticated, secondsRemaining, refreshToken } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<'claims' | 'dictionary' | 'header' | 'raw'>('claims');
+  const [copiedToken, setCopiedToken] = useState(false);
+  const [copiedJson, setCopiedJson] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
 
   if (!isAuthenticated || !token) return null;
 
-  const handleCopy = () => {
+  const handleCopyToken = () => {
     navigator.clipboard.writeText(token);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedToken(true);
+    setTimeout(() => setCopiedToken(false), 2000);
+  };
+
+  const handleCopyJson = () => {
+    navigator.clipboard.writeText(JSON.stringify(decodedPayload, null, 2));
+    setCopiedJson(true);
+    setTimeout(() => setCopiedJson(false), 2000);
   };
 
   const handleRefresh = async () => {
@@ -34,22 +42,28 @@ export const TokenInspector: React.FC = () => {
     }
   };
 
+  let decodedHeader: Record<string, unknown> = {};
   let decodedPayload: Record<string, unknown> = {};
   let issuedAt = 'N/A';
   let expiresAt = 'N/A';
   let sessionId = 'N/A';
   let jwtId = 'N/A';
   let clientId = 'corporate-lms';
+  let issuer = 'http://localhost:6080/realms/corporate';
+  let audience = 'N/A';
+  let scope = 'openid profile email';
 
   try {
     const parts = token.split('.');
-    if (parts.length === 3) {
+    if (parts.length >= 2) {
+      decodedHeader = JSON.parse(atob(parts[0]));
       decodedPayload = JSON.parse(atob(parts[1]));
+
       if (decodedPayload.iat && typeof decodedPayload.iat === 'number') {
-        issuedAt = new Date(decodedPayload.iat * 1000).toLocaleTimeString();
+        issuedAt = new Date(decodedPayload.iat * 1000).toISOString();
       }
       if (decodedPayload.exp && typeof decodedPayload.exp === 'number') {
-        expiresAt = new Date(decodedPayload.exp * 1000).toLocaleTimeString();
+        expiresAt = new Date(decodedPayload.exp * 1000).toISOString();
       }
       if (decodedPayload.sid) {
         sessionId = String(decodedPayload.sid);
@@ -61,6 +75,15 @@ export const TokenInspector: React.FC = () => {
       }
       if (decodedPayload.azp) {
         clientId = String(decodedPayload.azp);
+      }
+      if (decodedPayload.iss) {
+        issuer = String(decodedPayload.iss);
+      }
+      if (decodedPayload.aud) {
+        audience = Array.isArray(decodedPayload.aud) ? decodedPayload.aud.join(', ') : String(decodedPayload.aud);
+      }
+      if (decodedPayload.scope) {
+        scope = String(decodedPayload.scope);
       }
     }
   } catch (e) {
@@ -76,7 +99,7 @@ export const TokenInspector: React.FC = () => {
         className="token-inspector-toggle"
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <span>🔍 Decoded JWT Token & Independent Session Monitor</span>
+          <span>🔍 Token & Claims Diagnostic Suite</span>
           <span className="category-tag" style={{ color: '#0369a1', borderColor: '#bae6fd' }}>Client: {clientId}</span>
           <span className="status-pill status-pill-200" style={{ fontSize: '0.75rem' }}>
             ⏱ {secondsRemaining}s valid
@@ -87,9 +110,13 @@ export const TokenInspector: React.FC = () => {
 
       {isOpen && (
         <div className="token-inspector-body">
+          {/* Action Toolbar */}
           <div className="token-actions">
-            <button onClick={handleCopy} className="btn btn-sm btn-outline">
-              {copied ? '✓ Copied Token' : '📋 Copy Access Token'}
+            <button onClick={handleCopyToken} className="btn btn-sm btn-outline">
+              {copiedToken ? '✓ Copied Token' : '📋 Copy Raw JWT'}
+            </button>
+            <button onClick={handleCopyJson} className="btn btn-sm btn-outline">
+              {copiedJson ? '✓ Copied Payload JSON' : '📋 Copy Claims JSON'}
             </button>
             <button
               onClick={handleRefresh}
@@ -121,53 +148,161 @@ export const TokenInspector: React.FC = () => {
             </div>
           </div>
 
-          <div className="claims-grid">
-            <div className="claim-box" style={{ borderLeft: '3px solid #3b82f6' }}>
-              <span className="claim-label">Client Scope (azp)</span>
-              <span className="claim-value" style={{ color: '#1d4ed8' }}>
-                {clientId} (:6001)
-              </span>
-            </div>
-            <div className="claim-box" style={{ borderLeft: '3px solid #8b5cf6' }}>
-              <span className="claim-label">Unique JWT ID (jti)</span>
-              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.6875rem', color: '#6d28d9' }}>
-                {jwtId}
-              </span>
-            </div>
-            <div className="claim-box" style={{ borderLeft: '3px solid #10b981' }}>
-              <span className="claim-label">Shared SSO Session ID (sid)</span>
-              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#065f46' }}>
-                {sessionId}
-              </span>
-            </div>
-            <div className="claim-box">
-              <span className="claim-label">User Subject UUID (sub)</span>
-              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
-                {user?.id}
-              </span>
-            </div>
-            <div className="claim-box">
-              <span className="claim-label">Token Issued At (iat)</span>
-              <span className="claim-value">{issuedAt}</span>
-            </div>
-            <div className="claim-box">
-              <span className="claim-label">Token Expires At (exp)</span>
-              <span className="claim-value">{expiresAt}</span>
-            </div>
-            <div className="claim-box">
-              <span className="claim-label">Username</span>
-              <span className="claim-value">{user?.username}</span>
-            </div>
-            <div className="claim-box">
-              <span className="claim-label">Realm Roles</span>
-              <span className="claim-value">{user?.roles.join(', ') || 'employee'}</span>
-            </div>
+          {/* Tab Navigation */}
+          <div className="tab-nav-container" style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+            <button
+              className={`btn btn-sm ${activeTab === 'claims' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('claims')}
+            >
+              📊 Core Claims View
+            </button>
+            <button
+              className={`btn btn-sm ${activeTab === 'dictionary' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('dictionary')}
+            >
+              📖 Claims Dictionary & Roles
+            </button>
+            <button
+              className={`btn btn-sm ${activeTab === 'header' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('header')}
+            >
+              🔑 JOSE Header (alg/kid)
+            </button>
+            <button
+              className={`btn btn-sm ${activeTab === 'raw' ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setActiveTab('raw')}
+            >
+              📜 Raw JSON & String
+            </button>
           </div>
 
-          <div className="json-viewer">
-            <h5>Decoded Token Payload (JSON)</h5>
-            <pre>{JSON.stringify(decodedPayload, null, 2)}</pre>
-          </div>
+          {/* Tab 1: Core Claims */}
+          {activeTab === 'claims' && (
+            <div className="claims-grid">
+              <div className="claim-box" style={{ borderLeft: '3px solid #3b82f6' }}>
+                <span className="claim-label">Issuer (iss)</span>
+                <span className="claim-value" style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#1d4ed8' }}>
+                  {issuer}
+                </span>
+              </div>
+              <div className="claim-box" style={{ borderLeft: '3px solid #3b82f6' }}>
+                <span className="claim-label">Authorized Party (azp)</span>
+                <span className="claim-value" style={{ color: '#1d4ed8' }}>
+                  {clientId} (:6001)
+                </span>
+              </div>
+              <div className="claim-box" style={{ borderLeft: '3px solid #8b5cf6' }}>
+                <span className="claim-label">Unique JWT ID (jti)</span>
+                <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.6875rem', color: '#6d28d9' }}>
+                  {jwtId}
+                </span>
+              </div>
+              <div className="claim-box" style={{ borderLeft: '3px solid #10b981' }}>
+                <span className="claim-label">Shared SSO Session ID (sid)</span>
+                <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#065f46' }}>
+                  {sessionId}
+                </span>
+              </div>
+              <div className="claim-box">
+                <span className="claim-label">User Subject UUID (sub)</span>
+                <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                  {user?.id}
+                </span>
+              </div>
+              <div className="claim-box">
+                <span className="claim-label">Audience (aud)</span>
+                <span className="claim-value" style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>
+                  {audience}
+                </span>
+              </div>
+              <div className="claim-box">
+                <span className="claim-label">Scopes (scope)</span>
+                <span className="claim-value" style={{ fontSize: '0.75rem' }}>
+                  {scope}
+                </span>
+              </div>
+              <div className="claim-box">
+                <span className="claim-label">Token Expiry (exp)</span>
+                <span className="claim-value" style={{ fontSize: '0.75rem' }}>{expiresAt}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: Claims Dictionary */}
+          {activeTab === 'dictionary' && (
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim</th>
+                    <th>Standard / Spec</th>
+                    <th>Role in Corporate SSO Architecture</th>
+                    <th>Active Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>iss</code></td>
+                    <td>RFC 7519 / OIDC</td>
+                    <td>Identity Provider authority URL. Backends fetch OIDC JWKS from this issuer to verify signatures.</td>
+                    <td><code>{issuer}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>sub</code></td>
+                    <td>RFC 7519 / OIDC</td>
+                    <td>Persistent unique UUID of the corporate user. Product backends correlate domain records to this key.</td>
+                    <td><code>{user?.id}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>azp</code></td>
+                    <td>OIDC Core</td>
+                    <td>Authorized Party client ID (<code>corporate-lms</code>) indicating which frontend requested the token.</td>
+                    <td><code>{clientId}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>aud</code></td>
+                    <td>RFC 7519</td>
+                    <td>Audience intended for this token. Ensures token is only accepted by designated resource servers.</td>
+                    <td><code>{audience}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>jti</code></td>
+                    <td>RFC 7519</td>
+                    <td>Unique Token Identifier used to prevent replay attacks and track isolated client session tokens.</td>
+                    <td><code>{jwtId}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>sid</code></td>
+                    <td>OIDC Frontchannel SLO</td>
+                    <td>Keycloak Single Sign-On session UUID linking all product tokens to one centralized user login.</td>
+                    <td><code>{sessionId}</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>realm_access</code></td>
+                    <td>Keycloak Proprietary</td>
+                    <td>Global realm roles (<code>employee</code>, <code>manager</code>) shared across all three corporate apps.</td>
+                    <td><code>{user?.roles.join(', ')}</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Tab 3: JOSE Header */}
+          {activeTab === 'header' && (
+            <div className="json-viewer">
+              <h5>Decoded JOSE Header (Algorithm & Key ID)</h5>
+              <pre>{JSON.stringify(decodedHeader, null, 2)}</pre>
+            </div>
+          )}
+
+          {/* Tab 4: Raw Token Payload */}
+          {activeTab === 'raw' && (
+            <div className="json-viewer">
+              <h5>Decoded Token Payload (JSON)</h5>
+              <pre>{JSON.stringify(decodedPayload, null, 2)}</pre>
+            </div>
+          )}
         </div>
       )}
     </div>
