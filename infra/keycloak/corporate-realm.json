@@ -124,6 +124,34 @@
         "post.logout.redirect.uris": "http://localhost:6002/*##+",
         "pkce.code.challenge.method": "S256"
       }
+    },
+    {
+      "clientId": "corporate-erp",
+      "name": "Corporate ERP Web",
+      "description": "OIDC client for Corporate ERP React Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "baseUrl": "http://localhost:6003",
+      "rootUrl": "http://localhost:6003",
+      "redirectUris": [
+        "http://localhost:6003/*",
+        "http://127.0.0.1:6003/*"
+      ],
+      "webOrigins": [
+        "http://localhost:6003",
+        "http://127.0.0.1:6003",
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:6003/*##+",
+        "pkce.code.challenge.method": "S256"
+      }
     }
   ],
   "users": [
