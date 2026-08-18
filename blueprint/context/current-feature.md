@@ -43,7 +43,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - Root monorepo & shared packages** - Configure root `package.json` workspaces, `turbo.json`, `packages/tsconfig`, and `packages/shared-types`. *Done when:* Root workspace resolves packages and `npm run build` executes without error across shared packages.
-- [ ] **Step 2 - Independent backend APIs (LMS, TMS, ERP)** - Implement standalone Node.js (Express) backend APIs with TypeScript for `apps/lms-api` (:6011), `apps/tms-api` (:6012), and `apps/erp-api` (:6013) exposing a `/health` endpoint and CORS. *Done when:* Each API compiles and responds with status OK and its product name on its assigned port.
+- [x] **Step 2 - Independent backend APIs (LMS, TMS, ERP)** - Implement standalone Node.js (Express) backend APIs with TypeScript for `apps/lms-api` (:6011), `apps/tms-api` (:6012), and `apps/erp-api` (:6013) exposing a `/health` endpoint and CORS. *Done when:* Each API compiles and responds with status OK and its product name on its assigned port.
 - [ ] **Step 3 - Independent frontend applications (LMS, TMS, ERP)** - Implement standalone React + Vite + TypeScript frontends for `apps/lms-web` (:6001), `apps/tms-web` (:6002), and `apps/erp-web` (:6003) with distinct visual branding and product landing headers. *Done when:* Each frontend builds and runs on its assigned port showing its product identity.
 - [ ] **Step 4 - Monorepo orchestration & verification** - Wire root `npm run dev`, `npm run build`, and `npm run typecheck` scripts across all 6 applications and verify parallel builds. *Done when:* `npm run build` succeeds for all apps in the monorepo cleanly.
 
