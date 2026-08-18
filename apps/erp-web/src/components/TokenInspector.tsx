@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 export const TokenInspector: React.FC = () => {
-  const { token, user, isAuthenticated, refreshToken } = useAuth();
+  const { token, user, isAuthenticated, secondsRemaining, refreshToken } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -22,7 +22,7 @@ export const TokenInspector: React.FC = () => {
     try {
       const newToken = await refreshToken(-1);
       if (newToken) {
-        setRefreshMessage(`✓ Token refreshed at ${new Date().toLocaleTimeString()}`);
+        setRefreshMessage(`✓ Token refreshed independently at ${new Date().toLocaleTimeString()}`);
       } else {
         setRefreshMessage('⚠️ Refresh failed (session may have expired)');
       }
@@ -38,6 +38,7 @@ export const TokenInspector: React.FC = () => {
   let issuedAt = 'N/A';
   let expiresAt = 'N/A';
   let sessionId = 'N/A';
+  let jwtId = 'N/A';
   let clientId = 'corporate-erp';
 
   try {
@@ -55,6 +56,9 @@ export const TokenInspector: React.FC = () => {
       } else if (decodedPayload.session_state) {
         sessionId = String(decodedPayload.session_state);
       }
+      if (decodedPayload.jti) {
+        jwtId = String(decodedPayload.jti);
+      }
       if (decodedPayload.azp) {
         clientId = String(decodedPayload.azp);
       }
@@ -63,15 +67,20 @@ export const TokenInspector: React.FC = () => {
     decodedPayload = { error: 'Failed to decode payload' };
   }
 
+  const progressPercent = Math.min(100, Math.max(0, (secondsRemaining / 300) * 100));
+
   return (
     <div className="token-inspector-container">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="token-inspector-toggle"
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span>🔍 Decoded JWT Token & SSO Session Claims</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <span>🔍 Decoded JWT Token & Independent Session Monitor</span>
           <span className="category-tag" style={{ color: '#4338ca', borderColor: '#c7d2fe' }}>Client: {clientId}</span>
+          <span className="status-pill status-pill-200" style={{ fontSize: '0.75rem' }}>
+            ⏱ {secondsRemaining}s valid
+          </span>
         </div>
         <span className="toggle-icon">{isOpen ? '▲' : '▼'}</span>
       </button>
@@ -87,35 +96,55 @@ export const TokenInspector: React.FC = () => {
               disabled={isRefreshing}
               className="btn btn-sm btn-primary"
             >
-              {isRefreshing ? '⏳ Refreshing...' : '🔄 Force Refresh Token'}
+              {isRefreshing ? '⏳ Refreshing...' : '🔄 Refresh ERP Client Token'}
             </button>
             {refreshMessage && (
               <span className="refresh-status-badge">{refreshMessage}</span>
             )}
           </div>
 
-          <div className="claims-grid">
-            <div className="claim-box" style={{ borderLeft: '3px solid #10b981' }}>
-              <span className="claim-label">SSO Session ID (Shared sid)</span>
-              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.8125rem', color: '#065f46' }}>
-                {sessionId}
-              </span>
+          {/* Token Lifespan Progress Bar */}
+          <div className="session-progress-box">
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem', fontSize: '0.75rem' }}>
+              <span><strong>Isolated Client Token Lifespan</strong> ({secondsRemaining}s remaining)</span>
+              <span className="text-muted">Max: 300s</span>
             </div>
+            <div className="progress-bar-container" style={{ width: '100%', height: '8px' }}>
+              <div
+                className="progress-bar"
+                style={{
+                  width: `${progressPercent}%`,
+                  backgroundColor: secondsRemaining < 60 ? '#ef4444' : secondsRemaining < 120 ? '#f59e0b' : 'var(--primary)',
+                  transition: 'width 1s linear',
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="claims-grid">
             <div className="claim-box" style={{ borderLeft: '3px solid #4f46e5' }}>
-              <span className="claim-label">Client Audience (azp)</span>
+              <span className="claim-label">Client Scope (azp)</span>
               <span className="claim-value" style={{ color: '#4338ca' }}>
                 {clientId} (:6003)
               </span>
             </div>
-            <div className="claim-box">
-              <span className="claim-label">Subject (User UUID sub)</span>
-              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
-                {user?.id}
+            <div className="claim-box" style={{ borderLeft: '3px solid #8b5cf6' }}>
+              <span className="claim-label">Unique JWT ID (jti)</span>
+              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.6875rem', color: '#6d28d9' }}>
+                {jwtId}
+              </span>
+            </div>
+            <div className="claim-box" style={{ borderLeft: '3px solid #10b981' }}>
+              <span className="claim-label">Shared SSO Session ID (sid)</span>
+              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#065f46' }}>
+                {sessionId}
               </span>
             </div>
             <div className="claim-box">
-              <span className="claim-label">Username</span>
-              <span className="claim-value">{user?.username}</span>
+              <span className="claim-label">User Subject UUID (sub)</span>
+              <span className="claim-value" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                {user?.id}
+              </span>
             </div>
             <div className="claim-box">
               <span className="claim-label">Token Issued At (iat)</span>
@@ -126,10 +155,8 @@ export const TokenInspector: React.FC = () => {
               <span className="claim-value">{expiresAt}</span>
             </div>
             <div className="claim-box">
-              <span className="claim-label">Issuer (Keycloak Realm)</span>
-              <span className="claim-value">
-                {(decodedPayload.iss as string) || 'http://localhost:6080/realms/corporate'}
-              </span>
+              <span className="claim-label">Username</span>
+              <span className="claim-value">{user?.username}</span>
             </div>
             <div className="claim-box">
               <span className="claim-label">Realm Roles</span>

@@ -15,6 +15,7 @@ export interface AuthContextType {
   isLoading: boolean;
   user: AuthUser | null;
   token: string | null;
+  secondsRemaining: number;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   hasRole: (role: string) => boolean;
@@ -28,6 +29,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
 
   const updateUserState = (authenticated: boolean) => {
     setIsAuthenticated(authenticated);
@@ -45,9 +47,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         lastName: (parsed as Record<string, unknown>).family_name as string | undefined,
         roles,
       });
+
+      if (parsed.exp) {
+        setSecondsRemaining(Math.max(0, Math.round(parsed.exp - Date.now() / 1000)));
+      }
     } else {
       setUser(null);
       setToken(null);
+      setSecondsRemaining(0);
     }
   };
 
@@ -66,6 +73,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     keycloak.onAuthRefreshSuccess = () => {
       if (keycloak.token) {
         setToken(keycloak.token);
+        updateUserState(true);
       }
     };
 
@@ -73,8 +81,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsAuthenticated(false);
       setUser(null);
       setToken(null);
+      setSecondsRemaining(0);
     };
   }, []);
+
+  // 1-second countdown timer for active token expiration
+  useEffect(() => {
+    if (!isAuthenticated || !token) return;
+
+    const timer = setInterval(() => {
+      if (keycloak.tokenParsed?.exp) {
+        const remaining = Math.max(0, Math.round(keycloak.tokenParsed.exp - Date.now() / 1000));
+        setSecondsRemaining(remaining);
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isAuthenticated, token]);
 
   const login = async () => {
     try {
@@ -123,6 +146,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoading,
         user,
         token,
+        secondsRemaining,
         login,
         logout,
         hasRole,

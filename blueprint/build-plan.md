@@ -18,7 +18,7 @@
 * [x] 14. **ERP backend authentication** - configure the independent ERP Node.js API to validate Keycloak access tokens
 * [x] 15. **ERP frontend-to-backend authorization** - demonstrate authenticated ERP API requests and role-based authorization
 * [x] 16. **Cross-application SSO** - demonstrate logging into LMS once and accessing TMS and ERP without entering credentials again
-* [ ] 17. **Independent application sessions** - demonstrate that each product maintains its own application session/token state while trusting the same Keycloak identity
+* [x] 17. **Independent application sessions** - demonstrate that each product maintains its own application session/token state while trusting the same Keycloak identity
 * [ ] 18. **Centralized logout** - implement Keycloak logout and demonstrate the effect across LMS, TMS, and ERP
 * [ ] 19. **Corporate roles and permissions** - demonstrate common corporate roles and product-specific roles across all three products
 * [ ] 20. **User identity mapping** - demonstrate how each independent backend identifies the same Keycloak user without maintaining separate login credentials

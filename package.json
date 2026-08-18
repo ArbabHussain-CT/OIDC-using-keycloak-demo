@@ -21,7 +21,8 @@
     "test:lms-api": "NODE_ENV=test tsx scripts/test-lms-api.ts",
     "test:tms-api": "NODE_ENV=test tsx scripts/test-tms-api.ts",
     "test:erp-api": "NODE_ENV=test tsx scripts/test-erp-api.ts",
-    "test:sso-cross-app": "NODE_ENV=test tsx scripts/test-cross-app-sso.ts"
+    "test:sso-cross-app": "NODE_ENV=test tsx scripts/test-cross-app-sso.ts",
+    "test:independent-sessions": "NODE_ENV=test tsx scripts/test-independent-sessions.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
