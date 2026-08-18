@@ -40,7 +40,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - Corporate realm export specification** - Create `infra/keycloak/corporate-realm.json` declaring the `corporate` realm, token lifespans, global roles, product roles, and test users (`alice`, `bob`, `charlie`) with pre-set password credentials. *Done when:* JSON schema and user role assignments validate cleanly.
-- [ ] **Step 2 - Keycloak auto-import volume configuration** - Update `docker-compose.yml` to mount `infra/keycloak/` to `/opt/keycloak/data/import/` and add `--import-realm` to the Keycloak start command. *Done when:* `docker compose config` validates the mount and command.
+- [x] **Step 2 - Keycloak auto-import volume configuration** - Update `docker-compose.yml` to mount `infra/keycloak/` to `/opt/keycloak/data/import/` and add `--import-realm` to the Keycloak start command. *Done when:* `docker compose config` validates the mount and command.
 - [ ] **Step 3 - Realm provisioning and verification script** - Implement `scripts/setup-realm.ts` with root npm script `npm run realm:setup` using the Keycloak Admin REST API to verify and update the realm dynamically. *Done when:* `npm run realm:setup` authenticates with Keycloak admin and reports realm and user status.
 - [ ] **Step 4 - Live realm & OIDC endpoint verification** - Restart Keycloak, verify that the `corporate` realm is active, and fetch the OpenID Connect discovery document and test user token generation. *Done when:* `curl http://localhost:6080/realms/corporate/.well-known/openid-configuration` returns HTTP 200 with issuer URL and endpoints.
 
