@@ -1,10 +1,74 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { AdminPanel } from './AdminPanel';
 import { TokenInspector } from './TokenInspector';
+import { ApiActivityLog } from './ApiActivityLog';
+import { Ticket, fetchTickets, createTicket, fetchHealth } from '../services/api';
 
 export const Dashboard: React.FC = () => {
   const { isAuthenticated, user, login, logout } = useAuth();
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loadingTickets, setLoadingTickets] = useState<boolean>(false);
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
+  const [apiHealth, setApiHealth] = useState<{ status: string; port: number } | null>(null);
+
+  // New ticket modal/form state
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState('Network');
+  const [newPriority, setNewPriority] = useState('MEDIUM');
+  const [submittingTicket, setSubmittingTicket] = useState(false);
+  const [ticketSubmitSuccess, setTicketSubmitSuccess] = useState<string | null>(null);
+
+  const loadTickets = useCallback(async () => {
+    if (!isAuthenticated) return;
+    setLoadingTickets(true);
+    setTicketsError(null);
+    try {
+      const data = await fetchTickets();
+      setTickets(data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to fetch tickets from TMS API';
+      setTicketsError(msg);
+    } finally {
+      setLoadingTickets(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    fetchHealth()
+      .then((health) => setApiHealth({ status: health.status, port: health.port }))
+      .catch(() => setApiHealth(null));
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadTickets();
+    }
+  }, [isAuthenticated, loadTickets]);
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+
+    setSubmittingTicket(true);
+    setTicketSubmitSuccess(null);
+    try {
+      const ticket = await createTicket({
+        title: newTitle.trim(),
+        category: newCategory,
+        priority: newPriority,
+      });
+      setTicketSubmitSuccess(`✓ Ticket "${ticket.title}" submitted successfully to TMS API!`);
+      setNewTitle('');
+      loadTickets();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to submit ticket';
+      setTicketsError(msg);
+    } finally {
+      setSubmittingTicket(false);
+      setTimeout(() => setTicketSubmitSuccess(null), 4000);
+    }
+  };
 
   if (!isAuthenticated) {
     return (
@@ -40,6 +104,8 @@ export const Dashboard: React.FC = () => {
             <p>Role-restricted ticket dispatching and technician assignments for <code>tms-admin</code>.</p>
           </div>
         </div>
+
+        <ApiActivityLog />
       </div>
     );
   }
@@ -54,48 +120,111 @@ export const Dashboard: React.FC = () => {
               You are authenticated via Keycloak client <code>corporate-tms</code> on port 6002.
             </p>
           </div>
-          <button onClick={() => logout()} className="btn btn-logout-banner">
-            🚪 Sign Out of Corporate SSO
-          </button>
+          <div className="banner-actions">
+            {apiHealth ? (
+              <span className="api-status-badge api-status-online">
+                ● TMS API Online (:6012)
+              </span>
+            ) : (
+              <span className="api-status-badge api-status-offline">
+                ○ TMS API Disconnected
+              </span>
+            )}
+            <button onClick={() => logout()} className="btn btn-logout-banner">
+              🚪 Sign Out of Corporate SSO
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="dashboard-grid">
         <div className="card learner-card">
-          <h3>📋 My Active Service Requests</h3>
-          <div className="course-cards-list">
-            <div className="course-item">
-              <div className="course-info">
-                <h4>GitHub Enterprise Organization Access</h4>
-                <p>Requesting developer seat in repository team.</p>
-                <div className="ticket-meta-row">
-                  <span className="priority-tag priority-medium">MEDIUM</span>
-                  <span className="status-tag status-in_progress">IN PROGRESS</span>
-                  <span className="text-muted">Assigned: DevSecOps</span>
-                </div>
-              </div>
-              <button className="btn btn-outline btn-sm">View Details</button>
+          <div className="card-header-actions">
+            <div>
+              <h3>📋 Active Incident & Service Tickets</h3>
+              <p className="card-subtitle">Live data fetched from Node.js API (<code>GET http://localhost:6012/api/tickets</code>)</p>
             </div>
-
-            <div className="course-item">
-              <div className="course-info">
-                <h4>Production Monitoring Dashboard Access</h4>
-                <p>Grafana viewer credentials request.</p>
-                <div className="ticket-meta-row">
-                  <span className="priority-tag priority-low">LOW</span>
-                  <span className="status-tag status-open">OPEN</span>
-                  <span className="text-muted">Assigned: IT Support</span>
-                </div>
-              </div>
-              <button className="btn btn-outline btn-sm">View Details</button>
-            </div>
+            <button
+              onClick={() => loadTickets()}
+              disabled={loadingTickets}
+              className="btn btn-sm btn-outline"
+            >
+              {loadingTickets ? '⏳ Refreshing...' : '🔄 Refresh API Data'}
+            </button>
           </div>
+
+          {ticketsError && (
+            <div className="error-alert">
+              ⚠️ <strong>API Error:</strong> {ticketsError}
+            </div>
+          )}
+
+          {ticketSubmitSuccess && (
+            <div className="status-banner status-success">
+              {ticketSubmitSuccess}
+            </div>
+          )}
+
+          {/* Quick Submit Form */}
+          <form onSubmit={handleCreateTicket} className="admin-form" style={{ marginTop: '0.25rem' }}>
+            <input
+              type="text"
+              placeholder="Submit new IT service request..."
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              className="form-input"
+              disabled={submittingTicket}
+            />
+            <select
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              className="form-select"
+              disabled={submittingTicket}
+            >
+              <option value="Network">Network</option>
+              <option value="Security">Security</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Access">Access</option>
+            </select>
+            <button type="submit" disabled={submittingTicket} className="btn btn-primary btn-sm">
+              {submittingTicket ? 'Submitting...' : '+ Submit Ticket'}
+            </button>
+          </form>
+
+          {loadingTickets && tickets.length === 0 ? (
+            <div className="loading-placeholder">Loading tickets from TMS API...</div>
+          ) : (
+            <div className="course-cards-list">
+              {tickets.map((t) => (
+                <div key={t.id} className="course-item">
+                  <div className="course-info">
+                    <div className="course-title-row">
+                      <h4>{t.title}</h4>
+                      <span className="category-tag">{t.category}</span>
+                    </div>
+                    <p className="course-meta">
+                      Requester: <code>{t.requester}</code> • Assigned: <strong>{t.assignedTo}</strong>
+                    </p>
+                    <div className="ticket-meta-row">
+                      <span className={`priority-tag priority-${t.priority.toLowerCase()}`}>{t.priority}</span>
+                      <span className={`status-tag status-${t.status.toLowerCase()}`}>{t.status}</span>
+                      <span className="text-muted" style={{ fontSize: '0.6875rem' }}>
+                        {new Date(t.createdAt).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <AdminPanel />
+        <AdminPanel tickets={tickets} onTicketUpdated={loadTickets} />
       </div>
 
       <TokenInspector />
+
+      <ApiActivityLog />
     </div>
   );
 };
