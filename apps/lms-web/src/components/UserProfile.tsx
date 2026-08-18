@@ -22,11 +22,21 @@ export const UserProfile: React.FC = () => {
         {user.roles
           .filter((r) => !r.startsWith('default-roles') && r !== 'offline_access' && r !== 'uma_authorization')
           .map((role) => (
-            <span key={role} className={`role-pill ${role.includes('admin') ? 'role-admin' : 'role-standard'}`}>
+            <span
+              key={role}
+              className={`role-pill ${
+                role === 'manager'
+                  ? 'role-manager'
+                  : role.includes('admin')
+                  ? 'role-admin'
+                  : 'role-standard'
+              }`}
+            >
               {role}
             </span>
           ))}
       </div>
+
     </div>
   );
 };
