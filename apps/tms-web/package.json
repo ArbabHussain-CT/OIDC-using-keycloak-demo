@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@corporate-sso/shared-types": "*",
+    "keycloak-js": "^26.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
