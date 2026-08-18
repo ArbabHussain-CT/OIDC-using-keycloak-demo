@@ -14,7 +14,7 @@
 * [x] 10. **TMS frontend authentication** - integrate the TMS React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
 * [x] 11. **TMS backend authentication** - configure the independent TMS Node.js API to validate Keycloak access tokens
 * [x] 12. **TMS frontend-to-backend authorization** - demonstrate authenticated TMS API requests and role-based authorization
-* [ ] 13. **ERP frontend authentication** - integrate the ERP React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
+* [x] 13. **ERP frontend authentication** - integrate the ERP React frontend with Keycloak login, callback, authenticated state, protected routes, and logout
 * [ ] 14. **ERP backend authentication** - configure the independent ERP Node.js API to validate Keycloak access tokens
 * [ ] 15. **ERP frontend-to-backend authorization** - demonstrate authenticated ERP API requests and role-based authorization
 * [ ] 16. **Cross-application SSO** - demonstrate logging into LMS once and accessing TMS and ERP without entering credentials again
