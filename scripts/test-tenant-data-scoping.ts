@@ -90,7 +90,7 @@ async function runTestSuite() {
   // 6. Check LMS Navbar Workspace Selector Prominence
   console.log('\n[Test 6: Navbar Workspace Selector Visibility]');
   const lmsNav = fs.readFileSync(path.join(ROOT_DIR, 'apps/lms-web/src/components/Navbar.tsx'), 'utf-8');
-  assert(lmsNav.includes('<WorkspaceSelector />'), 'LMS Navbar renders <WorkspaceSelector /> in top actions bar');
+  assert(lmsNav.includes('<WorkspaceSelector />'), 'LMS Navbar renders <WorkspaceSelector /> in authenticated actions bar');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Dynamic Tenant Scoping Tests Passed!`);

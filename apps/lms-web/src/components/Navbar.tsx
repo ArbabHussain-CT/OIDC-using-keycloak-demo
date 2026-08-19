@@ -35,11 +35,11 @@ export const Navbar: React.FC = () => {
 
         <div className="navbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
           <ExecutivePitchModal />
-          <WorkspaceSelector />
           {isLoading ? (
             <div className="auth-loading-pill">Connecting SSO...</div>
           ) : isAuthenticated ? (
             <div className="auth-user-bar" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <WorkspaceSelector />
               <UserProfile />
               <button onClick={() => logout()} className="btn btn-logout">
                 Sign Out
