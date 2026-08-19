@@ -27,7 +27,8 @@
     "test:roles-permissions": "NODE_ENV=test tsx scripts/test-roles-permissions.ts",
     "test:identity-mapping": "NODE_ENV=test tsx scripts/test-user-identity-mapping.ts",
     "test:token-claims": "NODE_ENV=test tsx scripts/test-token-claims.ts",
-    "test:error-handling": "NODE_ENV=test tsx scripts/test-error-handling.ts"
+    "test:error-handling": "NODE_ENV=test tsx scripts/test-error-handling.ts",
+    "test:shared-packages": "NODE_ENV=test tsx scripts/test-shared-packages.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
