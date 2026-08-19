@@ -22,6 +22,7 @@ const REQUIRED_DOC_FILES = [
   'pitch/live-demo-script.md',
   'keycloak-explained-like-im-5.md',
   'keycloak-admin-and-multi-tenancy-guide.md',
+  'enterprise-customer-setup-and-onboarding.md',
 ];
 
 async function runDocumentationVerification() {
@@ -155,6 +156,13 @@ async function runDocumentationVerification() {
   assert(adminContent.includes('Realm-per-Tenant'), 'Admin guide documents Strategy A: Realm-per-Tenant');
   assert(adminContent.includes('Organizations'), 'Admin guide documents Strategy B: Group/Org multi-tenancy');
   assert(adminContent.includes('PKCE'), 'Admin guide covers PKCE client configuration');
+
+  // 12. Check Customer Setup & Onboarding Guide
+  console.log('\n[Test 12: Enterprise Customer Setup & Onboarding Guide]');
+  const setupContent = fs.readFileSync(path.join(DOCS_DIR, 'enterprise-customer-setup-and-onboarding.md'), 'utf-8');
+  assert(setupContent.includes('5-Day Fast-Track'), 'Customer setup guide includes 5-day roadmap');
+  assert(setupContent.includes('Microsoft Entra ID'), 'Customer setup guide covers Microsoft Entra ID federation');
+  assert(setupContent.includes('CNAME'), 'Customer setup guide covers DNS subdomains');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);

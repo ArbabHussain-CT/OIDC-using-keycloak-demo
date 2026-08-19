@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 export const ExecutivePitchModal: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'eli5' | 'admin' | 'roi' | 'tech' | 'security' | 'demo'>('eli5');
+  const [activeTab, setActiveTab] = useState<'eli5' | 'onboarding' | 'admin' | 'roi' | 'tech' | 'security' | 'demo'>('eli5');
 
   // Close modal on Escape key
   useEffect(() => {
@@ -65,7 +65,7 @@ export const ExecutivePitchModal: React.FC = () => {
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
-              maxWidth: '880px',
+              maxWidth: '900px',
               width: '100%',
               maxHeight: '90vh',
               display: 'flex',
@@ -108,10 +108,10 @@ export const ExecutivePitchModal: React.FC = () => {
                   <span>Enterprise Keycloak SSO Architecture</span>
                 </div>
                 <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  Strategic Value, ROI & Keycloak Management
+                  Strategic Value, Setup & Commercial Overview
                 </h2>
                 <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: '#64748b' }}>
-                  Decoupled identity, multi-tenancy, zero password sprawl, stateless API scale, and complete admin controls.
+                  Customer deployment playbook, 5-day setup lifecycle, multi-tenancy, and high-impact ROI.
                 </p>
               </div>
 
@@ -158,6 +158,7 @@ export const ExecutivePitchModal: React.FC = () => {
             >
               {[
                 { id: 'eli5', label: "🧸 Explain Like I'm 5", icon: '🎠' },
+                { id: 'onboarding', label: '🚀 Customer Setup (5 Days)', icon: '📦' },
                 { id: 'admin', label: '🏢 Admin & Multi-Tenancy', icon: '⚙️' },
                 { id: 'roi', label: '💰 Business ROI', icon: '📈' },
                 { id: 'tech', label: '⚡ Architecture & Scale', icon: '🚀' },
@@ -258,6 +259,62 @@ export const ExecutivePitchModal: React.FC = () => {
                         </tr>
                       </tbody>
                     </table>
+                  </div>
+                </div>
+              )}
+
+              {/* ONBOARDING TAB */}
+              {activeTab === 'onboarding' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '1rem 1.25rem', borderRadius: '10px' }}>
+                    <div style={{ fontWeight: 800, color: '#1e40af', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span>🚀</span> How We Set Up a New Enterprise Customer in 5 Days
+                    </div>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.875rem', color: '#1e3a8a', lineHeight: 1.45 }}>
+                      When a company buys this software, we connect their existing <strong>Microsoft 365, Google, or Okta</strong> logins with zero password migrations or database rewrites.
+                    </p>
+                  </div>
+
+                  {/* 5-Day Roadmap */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {[
+                      { day: 'Day 1', title: 'Identity Federation', desc: 'Connect customer Microsoft Entra ID / Google Workspace so users log in with their existing work credentials.' },
+                      { day: 'Day 2', title: 'Realm & Brand Customization', desc: 'Provision dedicated Realm (e.g. acme-corp), upload client logos, and brand the login portal.' },
+                      { day: 'Day 3', title: 'Subdomains & SSL Setup', desc: 'Set up customer CNAMEs (sso.acme.com, lms.acme.com, erp.acme.com) with automated TLS certificates.' },
+                      { day: 'Day 4', title: 'Group & Role Synchronization', desc: 'Map Azure AD Security Groups directly to app roles (Finance Team → erp-admin) for automatic onboarding.' },
+                      { day: 'Day 5', title: 'UAT, Audit & Production Go-Live', desc: 'Run automated E2E test suites, enable SOC 2 audit logs, and hand over delegated admin keys.' },
+                    ].map((step, idx) => (
+                      <div key={idx} style={{ display: 'flex', gap: '1rem', padding: '0.75rem 1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', alignItems: 'center' }}>
+                        <div style={{ minWidth: '65px', fontWeight: 800, fontSize: '0.85rem', color: '#2563eb', background: '#eff6ff', padding: '0.25rem 0.5rem', borderRadius: '6px', textAlign: 'center' }}>
+                          {step.day}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>{step.title}</div>
+                          <div style={{ fontSize: '0.825rem', color: '#64748b', marginTop: '0.15rem' }}>{step.desc}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Hosting Models Comparison */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
+                    <div style={{ background: '#f8fafc', padding: '0.65rem 1rem', fontWeight: 700, fontSize: '0.85rem', color: '#334155' }}>
+                      📦 Commercial Hosting Options
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1px', background: '#e2e8f0' }}>
+                      <div style={{ background: 'white', padding: '0.85rem' }}>
+                        <div style={{ fontWeight: 700, color: '#16a34a', fontSize: '0.85rem' }}>Cloud SaaS</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>Shared cloud with dedicated customer realm. Ready in 2 hours.</div>
+                      </div>
+                      <div style={{ background: 'white', padding: '0.85rem' }}>
+                        <div style={{ fontWeight: 700, color: '#2563eb', fontSize: '0.85rem' }}>Dedicated Cloud VPC</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>Isolated AWS/Azure cluster. 100% data sovereignty. Ready in 2 days.</div>
+                      </div>
+                      <div style={{ background: 'white', padding: '0.85rem' }}>
+                        <div style={{ fontWeight: 700, color: '#9333ea', fontSize: '0.85rem' }}>Self-Hosted / On-Prem</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.2rem' }}>Deploy into customer Kubernetes / VPC via Helm. Ready in 5 days.</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -474,7 +531,7 @@ export const ExecutivePitchModal: React.FC = () => {
               }}
             >
               <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                📖 Guides: <code style={{ color: '#0f172a' }}>docs/keycloak-admin-and-multi-tenancy-guide.md</code>
+                📖 Guides: <code style={{ color: '#0f172a' }}>docs/enterprise-customer-setup-and-onboarding.md</code>
               </div>
               <button
                 onClick={() => setIsOpen(false)}

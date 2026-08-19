@@ -36,6 +36,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ## 💼 Executive Pitch & Stakeholder Collateral
 
+- **[Enterprise Customer Setup & Onboarding Playbook](enterprise-customer-setup-and-onboarding.md)**
+  How to sell, configure, and deploy this Corporate SSO & Multi-Product suite for a new enterprise client in under 5 days (IdP federation, subdomain routing, group mapping, and cutover).
+
 - **[Keycloak Administration & Multi-Tenancy Guide](keycloak-admin-and-multi-tenancy-guide.md)**
   Complete Keycloak Admin Console UI walkthrough, client and role provisioning, user management, and step-by-step multi-tenancy implementation (Realm-per-Tenant vs. Organizations).
 
