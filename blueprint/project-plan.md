@@ -1213,3 +1213,40 @@ The MVP should prove this architecture:
 **One identity provider. Three independent products. Three independent frontends. Three independent backends. Three independent databases. One SSO experience.**
 
 That is the architecture this MVP should be built to demonstrate.
+
+---
+
+## 11. Commercial B2B & B2C Multi-Product Platform Architecture (Zoho / Odoo Model)
+
+To transition from an internal corporate SSO proof-of-concept into a commercial multi-tenant software platform (like **Zoho One** or **Odoo SaaS**), the architecture supports both Business-to-Business (B2B) enterprise tenants and Business-to-Consumer (B2C) self-service users.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                           COMMERCIAL PLATFORM ECOSYSTEM                          │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ Central Identity Hub (Keycloak)                                                  │
+│   • B2B Enterprise SSO (Microsoft Entra ID, Okta, SAML)                          │
+│   • B2C Social Authentication (Google, Apple, GitHub)                            │
+│   • Self-Service Registration, Password Recovery, MFA & User Directory           │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ Unified Web Shell & 9-Dot App Switcher ("Waffle Menu")                           │
+│   • Shared suite navigation across LMS, TMS, ERP, CRM, Invoicing, and Portal     │
+│   • Silent Single Sign-On (zero extra login prompts between products)             │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ Multi-Tenancy & Workspace Scoping                                                │
+│   • B2B: Organization Workspaces (e.g. acme.platform.com with tenant_id claims)   │
+│   • B2C: Personal Workspaces (individual subscriber accounts)                    │
+│   • Row-Level Security (RLS) database isolation via tenant_id indexing           │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ App Subscription Licensing & Paywall Gates                                       │
+│   • Per-product subscriptions ($10/user LMS, $15/user ERP)                       │
+│   • All-in-One Suite Bundles ("Zoho One" style full access)                      │
+│   • Frontend upgrade prompts & backend API 403 Subscription Gating               │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Key Components:
+1. **9-Dot App Switcher (Waffle Menu)**: A consistent app-launcher dropdown across all portals allowing instant, seamless switching between corporate micro-apps.
+2. **Organization / Personal Workspace Context**: Top-level tenant context that tags all authenticated API actions with `tenant_id` for multi-tenant database separation.
+3. **App Subscription Gates**: Visual locks and API paywall middleware that enforce licensing boundaries based on tenant subscription status.
+
