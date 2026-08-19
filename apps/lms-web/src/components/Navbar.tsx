@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { UserProfile } from './UserProfile';
 import { ExecutivePitchModal } from './ExecutivePitchModal';
+import { AppSwitcher } from '@corporate-sso/auth-client';
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, isLoading, login, logout } = useAuth();
@@ -9,11 +10,14 @@ export const Navbar: React.FC = () => {
   return (
     <header className="corporate-navbar">
       <div className="navbar-container">
-        <div className="navbar-brand">
-          <div className="brand-icon">📚</div>
-          <div className="brand-text">
-            <span className="brand-title">Corporate LMS</span>
-            <span className="brand-port">Port 6001</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <AppSwitcher currentApp="lms" isAuthenticated={isAuthenticated} />
+          <div className="navbar-brand">
+            <div className="brand-icon">📚</div>
+            <div className="brand-text">
+              <span className="brand-title">Corporate LMS</span>
+              <span className="brand-port">Port 6001</span>
+            </div>
           </div>
         </div>
 
@@ -56,4 +60,3 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
-

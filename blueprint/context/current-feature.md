@@ -47,7 +47,7 @@ Never accept a step you haven't read. If a diff is too big to review, the step w
 ## Build steps
 
 - [x] **Step 1 - Shared App Switcher Component (`packages/auth-client`)** - Create `packages/auth-client/src/components/AppSwitcher.tsx` with 9-dot waffle trigger, product catalog grid, active app highlighting, and export from package root. *Done when:* Component builds and typechecks cleanly in `@corporate-sso/auth-client`.
-- [ ] **Step 2 - Mount App Switcher in React Apps (LMS, TMS, ERP)** - Update `Navbar.tsx` in `apps/lms-web`, `apps/tms-web`, and `apps/erp-web` to replace plain text links with the unified 9-dot App Switcher dropdown. *Done when:* LMS, TMS, and ERP navbars render the interactive waffle menu.
+- [x] **Step 2 - Mount App Switcher in React Apps (LMS, TMS, ERP)** - Update `Navbar.tsx` in `apps/lms-web`, `apps/tms-web`, and `apps/erp-web` to replace plain text links with the unified 9-dot App Switcher dropdown. *Done when:* LMS, TMS, and ERP navbars render the interactive waffle menu.
 - [ ] **Step 3 - Mount App Switcher in Angular Portal (`apps/angular-web`)** - Update `app.component.ts` in Angular Web with matching standalone 9-dot app switcher dropdown. *Done when:* Angular Portal renders identical waffle menu on port `6004`.
 - [ ] **Step 4 - Automated Verification Suite (`scripts/test-app-switcher.ts`)** - Implement test script asserting component exports, navbar integration across all 4 frontends, and valid port URLs. *Done when:* `npm run test:switcher`, `typecheck`, and `build` pass 100%.
 
