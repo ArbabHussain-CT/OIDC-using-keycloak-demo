@@ -5,6 +5,7 @@ import { TokenInspector } from './TokenInspector';
 import { RoleMatrix } from './RoleMatrix';
 import { IdentityMappingView } from './IdentityMappingView';
 import { AuthErrorSimulator } from './AuthErrorSimulator';
+import { IntegrationSimulator } from './IntegrationSimulator';
 import { ApiActivityLog } from './ApiActivityLog';
 
 
@@ -196,6 +197,8 @@ export const Dashboard: React.FC = () => {
       <IdentityMappingView />
 
       <AuthErrorSimulator />
+
+      <IntegrationSimulator />
 
       <ApiActivityLog />
 
