@@ -32,7 +32,8 @@
     "test:integration-simulation": "NODE_ENV=test tsx scripts/test-integration-simulation.ts",
     "test:docs": "NODE_ENV=test tsx scripts/test-documentation-links.ts",
     "test:e2e": "NODE_ENV=test tsx scripts/test-e2e-sso-flow.ts",
-    "test:dotnet": "NODE_ENV=test tsx scripts/test-dotnet-api-spec.ts"
+    "test:dotnet": "NODE_ENV=test tsx scripts/test-dotnet-api-spec.ts",
+    "test:angular": "NODE_ENV=test tsx scripts/test-angular-integration.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",

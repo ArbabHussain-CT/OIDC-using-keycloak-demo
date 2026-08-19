@@ -15,6 +15,7 @@ export const initKeycloak = (): Promise<boolean> => {
       pkceMethod: 'S256',
       silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
       checkLoginIframe: false,
+      silentCheckSsoFallback: false,
     });
   }
   return initPromise;

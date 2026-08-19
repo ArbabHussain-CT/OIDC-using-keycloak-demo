@@ -1,0 +1,21 @@
+{
+  "name": "@corporate-sso/angular-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 6004",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@corporate-sso/shared-types": "*",
+    "keycloak-js": "^26.2.4"
+  },
+  "devDependencies": {
+    "@corporate-sso/tsconfig": "*",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

@@ -15,6 +15,9 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src 'self' http://localhost:6001 http://localhost:6002 http://localhost:6003 http://localhost:6004 http://127.0.0.1:6001 http://127.0.0.1:6002 http://127.0.0.1:6003 http://127.0.0.1:6004; frame-ancestors 'self' http://localhost:6001 http://localhost:6002 http://localhost:6003 http://localhost:6004 http://127.0.0.1:6001 http://127.0.0.1:6002 http://127.0.0.1:6003 http://127.0.0.1:6004; object-src 'none';"
+  },
   "roles": {
     "realm": [
       {
@@ -156,6 +159,36 @@
       ],
       "attributes": {
         "post.logout.redirect.uris": "http://localhost:6003/*##http://localhost:6003##+",
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "corporate-angular",
+      "name": "Corporate Angular Web",
+      "description": "OIDC client for Corporate Angular Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "baseUrl": "http://localhost:6004",
+      "rootUrl": "http://localhost:6004",
+      "redirectUris": [
+        "http://localhost:6004",
+        "http://localhost:6004/*",
+        "http://127.0.0.1:6004",
+        "http://127.0.0.1:6004/*"
+      ],
+      "webOrigins": [
+        "http://localhost:6004",
+        "http://127.0.0.1:6004",
+        "*"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:6004/*##http://localhost:6004##+",
         "pkce.code.challenge.method": "S256"
       }
     }
