@@ -27,6 +27,13 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ---
 
+## 🎬 Demonstration & Verification
+
+- **[End-to-End SSO Interactive Demonstration Guide](e2e-demo-guide.md)**
+  Step-by-step walkthrough for running the complete multi-product SSO lifecycle (login, silent cross-app SSO, API calls, RBAC, error simulation, and centralized Single Logout) in the browser or via `npm run test:e2e`.
+
+---
+
 ## 🏢 Reference Products & Ports
 
 | Product | Frontend URL / Stack | Backend API URL / Stack | Keycloak Client ID | Default Role |

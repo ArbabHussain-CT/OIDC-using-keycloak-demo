@@ -15,6 +15,7 @@ const REQUIRED_DOC_FILES = [
   'frontend-integration-guide.md',
   'backend-integration-guide.md',
   'migration-playbook.md',
+  'e2e-demo-guide.md',
   'architecture/enterprise-sso-architecture.md',
   'architecture/security-and-trust-model.md',
 ];
