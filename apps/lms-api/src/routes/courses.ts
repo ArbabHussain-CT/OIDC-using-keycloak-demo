@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { requireAuth, requireRole } from '../auth/middleware.js';
+import { requireAuth, requireRole, requireTenantAccess } from '../auth/middleware.js';
 
 export interface Course {
   id: string;
@@ -82,9 +82,9 @@ const courses: Course[] = [
 
 const router = Router();
 
-// GET /api/courses - Authenticated (scoped by X-Tenant-ID)
-router.get('/', requireAuth, (req: Request, res: Response) => {
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+// GET /api/courses - Authenticated (scoped by X-Tenant-ID and authorized tenant membership)
+router.get('/', requireAuth, requireTenantAccess(), (req: Request, res: Response) => {
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
   const tenantCourses = courses.filter((c) => c.tenantId === tenantId);
 
   res.json({
@@ -96,10 +96,10 @@ router.get('/', requireAuth, (req: Request, res: Response) => {
   });
 });
 
-// POST /api/courses - Admin restricted (requires lms-admin role)
-router.post('/', requireAuth, requireRole('lms-admin'), (req: Request, res: Response) => {
+// POST /api/courses - Admin restricted (requires lms-admin role and tenant access)
+router.post('/', requireAuth, requireRole('lms-admin'), requireTenantAccess(), (req: Request, res: Response) => {
   const { title, category, duration } = req.body;
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
 
   if (!title || typeof title !== 'string' || !title.trim()) {
     res.status(400).json({

@@ -4,19 +4,21 @@ import { WorkspaceInfo } from '@corporate-sso/shared-types';
 export interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  currentUser?: string;
   onWorkspaceCreated?: (workspace: WorkspaceInfo) => void;
 }
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   isOpen,
   onClose,
+  currentUser,
   onWorkspaceCreated,
 }) => {
   const [accountType, setAccountType] = useState<'b2b' | 'b2c'>('b2b');
 
   // Form Fields
   const [companyName, setCompanyName] = useState('');
-  const [adminName, setAdminName] = useState('');
+  const [adminName, setAdminName] = useState(currentUser || '');
   const [email, setEmail] = useState('');
   const [industry, setIndustry] = useState('Technology & Software');
   const [seatCount, setSeatCount] = useState(25);
@@ -38,20 +40,22 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminName.trim() || !email.trim()) return;
+    const effectiveAdmin = adminName.trim() || currentUser || 'User';
+    if (!effectiveAdmin || !email.trim()) return;
     if (accountType === 'b2b' && !companyName.trim()) return;
 
     setIsSubmitting(true);
     setSuccessMsg(null);
 
+    const userKey = (currentUser || effectiveAdmin).toLowerCase().replace(/[^a-z0-9]/g, '_');
     const slug = accountType === 'b2b'
       ? companyName.toLowerCase().replace(/[^a-z0-9]/g, '_')
-      : adminName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      : userKey;
 
     const newWorkspace: WorkspaceInfo = {
       id: `${accountType === 'b2b' ? 'org' : 'personal'}_${slug}_${Math.floor(100 + Math.random() * 900)}`,
       tenantId: `${accountType === 'b2b' ? 'org' : 'personal'}_${slug}_${Math.floor(100 + Math.random() * 900)}`,
-      name: accountType === 'b2b' ? companyName.trim() : `${adminName.trim()}'s Workspace`,
+      name: accountType === 'b2b' ? companyName.trim() : `${effectiveAdmin}'s Workspace`,
       type: accountType,
       role: accountType === 'b2b' ? 'org_admin' : 'personal',
       description: accountType === 'b2b' ? `${industry} • ${seatCount} Seats` : 'Personal Solo Prosumer Account',
@@ -60,12 +64,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     };
 
     setTimeout(() => {
-      // Persist to custom workspaces in localStorage
+      // Persist to user-scoped custom workspaces in localStorage
       if (typeof window !== 'undefined') {
-        const existingRaw = localStorage.getItem('sso_custom_workspaces');
+        const storageKey = currentUser ? `sso_custom_workspaces_${currentUser.toLowerCase()}` : 'sso_custom_workspaces';
+        const existingRaw = localStorage.getItem(storageKey);
         const customWorkspaces: WorkspaceInfo[] = existingRaw ? JSON.parse(existingRaw) : [];
         customWorkspaces.push(newWorkspace);
-        localStorage.setItem('sso_custom_workspaces', JSON.stringify(customWorkspaces));
+        localStorage.setItem(storageKey, JSON.stringify(customWorkspaces));
         localStorage.setItem('sso_active_tenant', newWorkspace.tenantId);
         window.dispatchEvent(new CustomEvent('sso:workspace-change', { detail: newWorkspace }));
       }

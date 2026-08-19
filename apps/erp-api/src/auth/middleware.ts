@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { isUserAuthorizedForTenant } from '@corporate-sso/shared-types';
 import { verifyToken, AuthenticatedUser } from './jwt.js';
 
 // Extend Express Request to include user
@@ -6,6 +7,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
+      tenantId?: string;
     }
   }
 }
@@ -56,6 +58,32 @@ export function requireRole(requiredRole: string) {
       return;
     }
 
+    next();
+  };
+}
+
+export function requireTenantAccess() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({
+        error: 'Unauthorized',
+        message: 'Authentication required prior to tenant verification',
+      });
+      return;
+    }
+
+    const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
+    if (!isUserAuthorizedForTenant(req.user.username, tenantId)) {
+      res.status(403).json({
+        error: 'Forbidden',
+        message: `Tenant access denied. User '${req.user.username}' is not an authorized member of organization '${tenantId}'.`,
+        tenantId,
+        user: req.user.username,
+      });
+      return;
+    }
+
+    req.tenantId = tenantId;
     next();
   };
 }

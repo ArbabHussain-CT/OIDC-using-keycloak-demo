@@ -1,20 +1,57 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { WorkspaceInfo, DEFAULT_WORKSPACES } from '@corporate-sso/shared-types';
+import { WorkspaceInfo, DEFAULT_WORKSPACES, DEFAULT_USER_WORKSPACES } from '@corporate-sso/shared-types';
 import { RegistrationModal } from './RegistrationModal.js';
 import { TeamInviteModal } from './TeamInviteModal.js';
 
 export interface WorkspaceSelectorProps {
   currentWorkspaceId?: string;
+  currentUser?: string;
   onWorkspaceChange?: (workspace: WorkspaceInfo) => void;
 }
 
-export function getAllWorkspaces(): WorkspaceInfo[] {
+export function getUserWorkspaces(username?: string): WorkspaceInfo[] {
   if (typeof window === 'undefined') return DEFAULT_WORKSPACES;
+  const userKey = (username || '').toLowerCase().trim();
+
+  // 1. Base authorized workspaces for this user
+  let baseWorkspaces: WorkspaceInfo[] = [];
+  if (userKey && DEFAULT_USER_WORKSPACES[userKey]) {
+    baseWorkspaces = [...DEFAULT_USER_WORKSPACES[userKey]];
+  } else if (userKey) {
+    // New / Self-registered user (e.g. "tony", "awesome_corp")
+    const registeredCompany = localStorage.getItem(`sso_registered_company_${userKey}`);
+    if (registeredCompany) {
+      baseWorkspaces.push({
+        id: `org_${userKey}_company`,
+        tenantId: `org_${userKey}_company`,
+        name: registeredCompany,
+        type: 'b2b',
+        role: 'org_admin',
+        description: 'New B2B Organization Workspace',
+        icon: '🏢',
+        activeApps: ['lms', 'tms', 'erp', 'angular'],
+      });
+    }
+    baseWorkspaces.push({
+      id: `personal_${userKey}`,
+      tenantId: `personal_${userKey}`,
+      name: `${username}'s Workspace`,
+      type: 'b2c',
+      role: 'personal',
+      description: 'Personal Solo Account',
+      icon: '👤',
+      activeApps: ['lms', 'tms', 'erp', 'angular'],
+    });
+  } else {
+    baseWorkspaces = [...DEFAULT_WORKSPACES];
+  }
+
+  // 2. Add user-scoped custom workspaces created by this user
   try {
-    const raw = localStorage.getItem('sso_custom_workspaces');
+    const storageKey = userKey ? `sso_custom_workspaces_${userKey}` : 'sso_custom_workspaces';
+    const raw = localStorage.getItem(storageKey);
     const custom: WorkspaceInfo[] = raw ? JSON.parse(raw) : [];
-    // Deduplicate by tenantId
-    const combined = [...DEFAULT_WORKSPACES];
+    const combined = [...baseWorkspaces];
     custom.forEach((cw) => {
       if (!combined.some((w) => w.tenantId === cw.tenantId)) {
         combined.push(cw);
@@ -22,43 +59,65 @@ export function getAllWorkspaces(): WorkspaceInfo[] {
     });
     return combined;
   } catch {
-    return DEFAULT_WORKSPACES;
+    return baseWorkspaces;
   }
+}
+
+export function getAllWorkspaces(username?: string): WorkspaceInfo[] {
+  return getUserWorkspaces(username);
 }
 
 export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
   currentWorkspaceId,
+  currentUser,
   onWorkspaceChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>(getAllWorkspaces);
+  const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>(() => getUserWorkspaces(currentUser));
 
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceInfo>(() => {
     const savedTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') : null;
-    const all = getAllWorkspaces();
+    const all = getUserWorkspaces(currentUser);
     const initial = all.find((w) => w.tenantId === (currentWorkspaceId || savedTenant));
-    return initial || all[0];
+    if (initial) return initial;
+    if (all.length > 0) {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('sso_active_tenant', all[0].tenantId);
+      }
+      return all[0];
+    }
+    return DEFAULT_WORKSPACES[0];
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
 
   const syncWorkspaces = () => {
-    const all = getAllWorkspaces();
+    const all = getUserWorkspaces(currentUser);
     setWorkspaces(all);
     const savedTenant = localStorage.getItem('sso_active_tenant');
     const match = all.find((w) => w.tenantId === savedTenant);
-    if (match) setActiveWorkspace(match);
+    if (match) {
+      setActiveWorkspace(match);
+    } else if (all.length > 0) {
+      setActiveWorkspace(all[0]);
+      localStorage.setItem('sso_active_tenant', all[0].tenantId);
+      window.dispatchEvent(new CustomEvent('sso:workspace-change', { detail: all[0] }));
+    }
   };
 
   useEffect(() => {
+    syncWorkspaces();
+  }, [currentUser]);
+
+  useEffect(() => {
     if (currentWorkspaceId) {
-      const all = getAllWorkspaces();
+      const all = getUserWorkspaces(currentUser);
       const match = all.find((w) => w.tenantId === currentWorkspaceId);
       if (match) setActiveWorkspace(match);
     }
-  }, [currentWorkspaceId]);
+  }, [currentWorkspaceId, currentUser]);
 
   useEffect(() => {
     window.addEventListener('storage', syncWorkspaces);
@@ -304,6 +363,7 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
       {/* Modals */}
       <RegistrationModal
         isOpen={isRegisterOpen}
+        currentUser={currentUser}
         onClose={() => {
           setIsRegisterOpen(false);
           syncWorkspaces();

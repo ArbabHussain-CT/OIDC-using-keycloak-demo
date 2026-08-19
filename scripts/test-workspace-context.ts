@@ -63,9 +63,9 @@ async function runTestSuite() {
   const erpNavbar = fs.readFileSync(path.join(ROOT_DIR, 'apps/erp-web/src/components/Navbar.tsx'), 'utf-8');
   const angularApp = fs.readFileSync(path.join(ROOT_DIR, 'apps/angular-web/src/app/app.component.ts'), 'utf-8');
 
-  assert(lmsNavbar.includes('<WorkspaceSelector />'), 'LMS Navbar mounts WorkspaceSelector component');
-  assert(tmsNavbar.includes('<WorkspaceSelector />'), 'TMS Navbar mounts WorkspaceSelector component');
-  assert(erpNavbar.includes('<WorkspaceSelector />'), 'ERP Navbar mounts WorkspaceSelector component');
+  assert(lmsNavbar.includes('<WorkspaceSelector'), 'LMS Navbar mounts WorkspaceSelector component');
+  assert(tmsNavbar.includes('<WorkspaceSelector'), 'TMS Navbar mounts WorkspaceSelector component');
+  assert(erpNavbar.includes('<WorkspaceSelector'), 'ERP Navbar mounts WorkspaceSelector component');
   assert(angularApp.includes('angularWorkspaceBtn') && angularApp.includes('angularWorkspacePopover'), 'Angular app defines workspace switcher and popover');
 
   // 4. Check Backend Multi-Tenant Scoping Middleware

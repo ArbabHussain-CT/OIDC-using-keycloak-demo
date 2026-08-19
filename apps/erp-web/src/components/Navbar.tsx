@@ -5,7 +5,7 @@ import { ExecutivePitchModal } from './ExecutivePitchModal';
 import { AppSwitcher, WorkspaceSelector, RegistrationModal } from '@corporate-sso/auth-client';
 
 export const Navbar: React.FC = () => {
-  const { isAuthenticated, isLoading, login, logout, register } = useAuth();
+  const { isAuthenticated, isLoading, user, login, logout, register } = useAuth();
 
   return (
     <header className="corporate-navbar">
@@ -39,7 +39,7 @@ export const Navbar: React.FC = () => {
             <div className="auth-loading-pill">Connecting SSO...</div>
           ) : isAuthenticated ? (
             <div className="auth-user-bar" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <WorkspaceSelector />
+              <WorkspaceSelector currentUser={user?.username} />
               <UserProfile />
               <button onClick={() => logout()} className="btn btn-logout">
                 Sign Out

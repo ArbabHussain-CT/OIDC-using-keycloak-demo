@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { requireAuth } from '../auth/middleware.js';
+import { requireAuth, requireTenantAccess } from '../auth/middleware.js';
 
 export interface Requisition {
   id: string;
@@ -75,9 +75,10 @@ export const requisitionsRouter = Router();
 
 // All requisition routes require valid Keycloak authentication and scope by X-Tenant-ID
 requisitionsRouter.use(requireAuth);
+requisitionsRouter.use(requireTenantAccess());
 
 requisitionsRouter.get('/', (req: Request, res: Response) => {
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
   const tenantRequisitions = requisitions.filter((r) => r.tenantId === tenantId);
 
   res.json({
