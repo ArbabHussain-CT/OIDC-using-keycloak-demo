@@ -124,9 +124,9 @@ Over-commenting is a common AI tell, so resist it.
   plenty; don't write JSDoc that just repeats the signature.
 - When in doubt, leave the comment out.
 
-## Writing
+## Git Commits & Merging Convention
 
-- No em dashes (U+2014) in generated content: docs, comments, commit messages,
-  READMEs, specs. They read as AI-generated.
-- Use a hyphen for `term - description` separators; rephrase prose with commas,
-  parentheses, or a colon. Avoid en dashes and the ellipsis character too.
+- **Per-Step Commits on Feature Branches:** Commit each approved step individually on the active feature branch (`feat(<feature>): step N - <description>`). Never squash the feature branch down to a single commit during `/implement`.
+- **Merge Commits (`--no-ff`):** Always merge feature branches into `master`/`main` using a true merge commit (`git merge --no-ff <branch> -m "feat(<scope>): complete <feature> and archive spec (feature NN)"`).
+- **Preserve Branches:** Never delete feature branches (`git branch -d`) after merging. Keep all branches intact for auditability and history inspection (matching `feature/lms-backend-auth`, `feature/centralized-logout`, etc.).
+

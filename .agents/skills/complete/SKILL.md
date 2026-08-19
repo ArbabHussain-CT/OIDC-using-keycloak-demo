@@ -107,20 +107,20 @@ into the app - delete the `prototypes/` folder now. The tokens live in the real
 stylesheet and the HTML mockups were always throwaway; fold the deletion into this
 feature's commit. Skip this if the feature didn't consume prototypes.
 
-## Step 2 - make the work commit
+## Step 2 - commit archive on feature branch
 
-Stage everything on the branch (any uncommitted step work plus the Step 1 logging
-changes) and make one conventional work commit (for example `feat: <feature>`,
-`fix: <name>`, or `revert: roll back <feature>`). `Verify`, or the fallback build
-and tests, must pass first.
+Stage the Step 1 documentation changes (archived spec, updated build plan, findings ledger, and stub reset) on the feature branch and make a clean commit:
+`git commit -m "docs(<feature>): archive spec and update build plan"`
 
 ## Step 3 - merge
 
-1. Squash-merge (or `--no-ff` merge per project convention) the branch into main, only with the user's explicit go-ahead.
-2. Preserve the feature branch (do NOT delete the branch with `git branch -d`).
-3. Stop and ask whether to push local `main` to its upstream. The merge approval
+1. Switch to `main` (or `master` per project convention): `git checkout master`
+2. Perform a **proper merge commit** using `--no-ff` (DO NOT squash):
+   `git merge --no-ff <feature-branch> -m "feat(<scope>): complete <feature-name> and archive spec (feature NN)"`
+3. **Preserve the feature branch** (do NOT delete the branch with `git branch -d`).
+4. Stop and ask whether to push local `main` to its upstream. The merge approval
    does not count as push approval.
-4. Push main only after a separate explicit yes to push main in the current chat.
+5. Push main only after a separate explicit yes to push main in the current chat.
    If the repo has no remote or upstream, say so instead of guessing.
 
 Then point the user at `/feature`, `/fix`, or `/rollback` for the next thing.
@@ -133,8 +133,9 @@ that command can read the archived feature after `current-feature.md` is reset.
 
 ## Rules
 
-- The work item is the unit of history: one squashed feature, fix, or rollback
-  commit on main, even if the branch carried several checkpoint commits.
+- **Granular Branch History**: Keep all individual step commits on the feature branch intact.
+- **Merge with `--no-ff`**: Always create a true merge commit (`git merge --no-ff`) into `main`/`master` rather than squashing, preserving the branch commit topology and history.
+- **Never Delete Feature Branches**: Keep feature branches for auditability and history inspection.
 - A rollback preserves the original feature archive and adds a separate rollback
   archive. Never rewrite history to make the feature look as if it never existed.
 - Don't merge unfinished or failing work. The documented `Verify` command, or
