@@ -5,8 +5,7 @@ import { ExecutivePitchModal } from './ExecutivePitchModal';
 import { AppSwitcher, WorkspaceSelector, RegistrationModal } from '@corporate-sso/auth-client';
 
 export const Navbar: React.FC = () => {
-  const { isAuthenticated, isLoading, login, logout } = useAuth();
-  const [isRegModalOpen, setIsRegModalOpen] = useState(false);
+  const { isAuthenticated, isLoading, login, logout, register } = useAuth();
 
   return (
     <header className="corporate-navbar">
@@ -50,7 +49,7 @@ export const Navbar: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <button
                 type="button"
-                onClick={() => setIsRegModalOpen(true)}
+                onClick={() => register()}
                 className="btn btn-outline"
                 style={{ fontSize: '0.85rem', fontWeight: 600, padding: '0.45rem 0.85rem' }}
               >
@@ -63,11 +62,6 @@ export const Navbar: React.FC = () => {
           )}
         </div>
       </div>
-
-      <RegistrationModal
-        isOpen={isRegModalOpen}
-        onClose={() => setIsRegModalOpen(false)}
-      />
     </header>
   );
 };

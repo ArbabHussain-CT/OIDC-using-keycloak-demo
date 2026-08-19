@@ -21,6 +21,7 @@ export interface AuthContextType {
   secondsRemaining: number;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+  register: () => Promise<void>;
   hasRole: (role: string) => boolean;
   hasRealmRole: (role: string) => boolean;
   hasClientRole: (client: string, role: string) => boolean;
