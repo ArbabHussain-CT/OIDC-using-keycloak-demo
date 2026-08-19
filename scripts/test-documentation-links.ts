@@ -15,6 +15,8 @@ const REQUIRED_DOC_FILES = [
   'frontend-integration-guide.md',
   'backend-integration-guide.md',
   'migration-playbook.md',
+  'architecture/enterprise-sso-architecture.md',
+  'architecture/security-and-trust-model.md',
 ];
 
 async function runDocumentationVerification() {
@@ -101,6 +103,26 @@ async function runDocumentationVerification() {
   assert(frontendGuideContent.includes('keycloak-angular'), 'Frontend guide includes Angular keycloak-angular integration');
   assert(frontendGuideContent.includes('KeycloakBearerInterceptor'), 'Frontend guide includes Angular KeycloakBearerInterceptor');
   assert(frontendGuideContent.includes('KeycloakAuthGuard'), 'Frontend guide includes Angular KeycloakAuthGuard');
+
+  // 7. Check Enterprise Architecture & Sequence Diagrams
+  console.log('\n[Test 7: Enterprise Architecture & Mermaid Diagrams]');
+  const archContent = fs.readFileSync(path.join(DOCS_DIR, 'architecture/enterprise-sso-architecture.md'), 'utf-8');
+  const sequenceDiagramMatches = archContent.match(/```mermaid[\s\S]*?sequenceDiagram/g) || [];
+  assert(sequenceDiagramMatches.length === 5, `Architecture doc contains all 5 required Mermaid sequence diagrams (found ${sequenceDiagramMatches.length})`);
+  assert(archContent.includes('PKCE code_verifier & code_challenge (S256)'), 'Sequence diagram 1 includes PKCE S256 verifier/challenge flow');
+  assert(archContent.includes('check-sso'), 'Sequence diagram 2 includes silent check-sso flow');
+  assert(archContent.includes('Stateless JWKS'), 'Sequence diagram 3 includes stateless JWKS signature validation');
+  assert(archContent.includes('Single Logout'), 'Sequence diagram 4 includes Single Logout (SLO) flow');
+  assert(archContent.includes('refresh_token'), 'Sequence diagram 5 includes token renewal flow');
+
+  // 8. Check Security, Claims & Trust Model
+  console.log('\n[Test 8: Security & Cryptographic Trust Model]');
+  const securityContent = fs.readFileSync(path.join(DOCS_DIR, 'architecture/security-and-trust-model.md'), 'utf-8');
+  assert(securityContent.includes('RS256'), 'Security model specifies RS256 asymmetric cryptographic signature verification');
+  assert(securityContent.includes('realm_access.roles'), 'Security model documents realm_access.roles claim');
+  assert(securityContent.includes('resource_access[client].roles'), 'Security model documents client-scoped roles');
+  assert(securityContent.includes('PKCE (S256)'), 'Threat model covers PKCE authorization code interception mitigation');
+  assert(securityContent.includes('Cross-Site Request Forgery (CSRF)'), 'Threat model covers CSRF elimination via Bearer headers');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);
