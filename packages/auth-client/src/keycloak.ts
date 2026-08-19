@@ -28,6 +28,7 @@ export function createKeycloakClient(config: ClientAuthConfig): KeycloakClientWr
         onLoad: config.onLoad || 'check-sso',
         pkceMethod: config.pkceMethod || 'S256',
         checkLoginIframe: false,
+        silentCheckSsoFallback: false,
         silentCheckSsoRedirectUri: config.silentCheckSsoRedirectUri,
       })
       .then((authenticated) => Boolean(authenticated))

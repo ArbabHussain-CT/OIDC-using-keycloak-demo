@@ -27,6 +27,9 @@ export const Navbar: React.FC = () => {
           <a href="http://localhost:6003" className="nav-link" title="Open ERP with active Keycloak SSO session">
             ERP (:6003) {isAuthenticated && <span className="sso-badge-dot" title="SSO Active">●</span>}
           </a>
+          <a href="http://localhost:6004" className="nav-link" title="Open Angular Portal with active Keycloak SSO session">
+            Angular (:6004) {isAuthenticated && <span className="sso-badge-dot" title="SSO Active">●</span>}
+          </a>
           <a href="http://localhost:6080" target="_blank" rel="noreferrer" className="nav-link nav-link-external">
             Keycloak IdP ↗
           </a>
