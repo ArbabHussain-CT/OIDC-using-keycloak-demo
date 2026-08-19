@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 export const ExecutivePitchModal: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'roi' | 'tech' | 'security' | 'demo'>('roi');
+  const [activeTab, setActiveTab] = useState<'roi' | 'tech' | 'security' | 'eli5' | 'demo'>('eli5');
 
   // Close modal on Escape key
   useEffect(() => {
@@ -39,10 +39,10 @@ export const ExecutivePitchModal: React.FC = () => {
           boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
           transition: 'all 0.2s ease',
         }}
-        title="View Strategic Business ROI & Architecture Highlights"
+        title="View Strategic Business ROI & Keycloak Architecture"
       >
         <span style={{ fontSize: '1rem' }}>📊</span>
-        <span>Executive Pitch & ROI</span>
+        <span>Executive Pitch & Keycloak</span>
       </button>
 
       {isOpen && (
@@ -65,7 +65,7 @@ export const ExecutivePitchModal: React.FC = () => {
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
-              maxWidth: '840px',
+              maxWidth: '860px',
               width: '100%',
               maxHeight: '90vh',
               display: 'flex',
@@ -108,7 +108,7 @@ export const ExecutivePitchModal: React.FC = () => {
                   <span>Enterprise Keycloak SSO Architecture</span>
                 </div>
                 <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  Strategic Value, ROI & Architectural Overview
+                  Strategic Value, ROI & Architecture Overview
                 </h2>
                 <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: '#64748b' }}>
                   Decoupled identity, zero password sprawl, stateless API scale, and 1-click corporate offboarding.
@@ -153,9 +153,11 @@ export const ExecutivePitchModal: React.FC = () => {
                 padding: '0.75rem 1.75rem',
                 backgroundColor: '#f8fafc',
                 borderBottom: '1px solid #e2e8f0',
+                overflowX: 'auto',
               }}
             >
               {[
+                { id: 'eli5', label: "🧸 Explain Like I'm 5", icon: '🎠' },
                 { id: 'roi', label: '💰 Business ROI', icon: '📈' },
                 { id: 'tech', label: '⚡ Architecture & Scale', icon: '🚀' },
                 { id: 'security', label: '🛡️ Security & Compliance', icon: '🔒' },
@@ -165,15 +167,16 @@ export const ExecutivePitchModal: React.FC = () => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
                   style={{
-                    padding: '0.5rem 1rem',
+                    padding: '0.5rem 0.9rem',
                     borderRadius: '8px',
                     border: '1px solid',
                     borderColor: activeTab === tab.id ? '#cbd5e1' : 'transparent',
                     backgroundColor: activeTab === tab.id ? '#ffffff' : 'transparent',
                     color: activeTab === tab.id ? '#0f172a' : '#64748b',
                     fontWeight: activeTab === tab.id ? 700 : 500,
-                    fontSize: '0.875rem',
+                    fontSize: '0.85rem',
                     cursor: 'pointer',
+                    whiteSpace: 'nowrap',
                     boxShadow: activeTab === tab.id ? '0 2px 4px rgba(0,0,0,0.05)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
@@ -191,58 +194,96 @@ export const ExecutivePitchModal: React.FC = () => {
                 flex: 1,
               }}
             >
+              {/* ELI5 TAB */}
+              {activeTab === 'eli5' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  <div
+                    style={{
+                      background: 'linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%)',
+                      padding: '1.25rem',
+                      borderRadius: '12px',
+                      border: '1px solid #fde68a',
+                    }}
+                  >
+                    <h3 style={{ margin: '0 0 0.5rem', color: '#92400e', fontSize: '1.15rem' }}>
+                      🎡 The Theme Park Magic Wristband Analogy
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem', color: '#78350f', lineHeight: 1.55 }}>
+                      Imagine an amusement park with 4 giant rides: <strong>Rollercoaster (LMS)</strong>, <strong>Ferris Wheel (TMS)</strong>, <strong>Bumper Cars (ERP)</strong>, and <strong>Water Slide (Angular)</strong>.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '1rem' }}>
+                      <div style={{ fontWeight: 700, color: '#991b1b', marginBottom: '0.4rem', fontSize: '0.95rem' }}>
+                        😫 The Old Painful Way (Siloed)
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#7f1d1d', lineHeight: 1.45 }}>
+                        Every ride has a guard with a locked book. At <strong>every single ride</strong>, you must fill out paperwork and remember a different secret password. You spend the whole day forgetting passwords!
+                      </p>
+                    </div>
+
+                    <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '1rem' }}>
+                      <div style={{ fontWeight: 700, color: '#166534', marginBottom: '0.4rem', fontSize: '0.95rem' }}>
+                        ✨ The Keycloak Way (SSO)
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.85rem', color: '#14532d', lineHeight: 1.45 }}>
+                        You show your ID <strong>once</strong> at the Main Front Gate (Keycloak). You get a <strong>Glowing Magic Wristband (JWT Access Token)</strong>. Walk up to any ride, they check the glowing stamp, and wave you right in!
+                      </p>
+                    </div>
+                  </div>
+
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' }}>
+                    <div style={{ background: '#f8fafc', padding: '0.75rem 1rem', fontWeight: 700, fontSize: '0.85rem', color: '#334155' }}>
+                      🧸 Keycloak Terms in Plain English
+                    </div>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                      <tbody>
+                        <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '0.6rem 1rem', fontWeight: 700, color: '#0f172a', width: '30%' }}>🏰 Realm</td>
+                          <td style={{ padding: '0.6rem 1rem', color: '#475569' }}>The whole theme park (e.g. <code>corporate</code> boundary for all your apps).</td>
+                        </tr>
+                        <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '0.6rem 1rem', fontWeight: 700, color: '#0f172a' }}>🎟️ Access Token (JWT)</td>
+                          <td style={{ padding: '0.6rem 1rem', color: '#475569' }}>The glowing wristband holding your name and allowed rides in computer memory.</td>
+                        </tr>
+                        <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '0.6rem 1rem', fontWeight: 700, color: '#0f172a' }}>🔏 Digital Signature (RS256)</td>
+                          <td style={{ padding: '0.6rem 1rem', color: '#475569' }}>Special wax seal stamped by Keycloak so ride operators know it's authentic in 0.001s.</td>
+                        </tr>
+                        <tr>
+                          <td style={{ padding: '0.6rem 1rem', fontWeight: 700, color: '#0f172a' }}>🚪 Single Logout (SLO)</td>
+                          <td style={{ padding: '0.6rem 1rem', color: '#475569' }}>Cutting the wristband at the exit gate so you leave all rides at the same time.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* ROI TAB */}
               {activeTab === 'roi' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
-                    <div
-                      style={{
-                        background: 'linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%)',
-                        padding: '1.25rem',
-                        borderRadius: '12px',
-                        border: '1px solid #bbf7d0',
-                        boxShadow: '0 2px 6px rgba(22, 163, 74, 0.06)',
-                      }}
-                    >
+                    <div style={{ background: 'linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%)', padding: '1.25rem', borderRadius: '12px', border: '1px solid #bbf7d0' }}>
                       <div style={{ fontSize: '2rem', fontWeight: 800, color: '#16a34a', lineHeight: 1 }}>85%+</div>
-                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>
-                        Password Ticket Reduction
-                      </div>
+                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>Password Ticket Reduction</div>
                       <p style={{ fontSize: '0.85rem', color: '#475569', margin: '0.35rem 0 0', lineHeight: 1.45 }}>
-                        Eliminates fragmented password reset support requests across disconnected LMS, TMS, and ERP portals.
+                        Eliminates fragmented password reset support requests across disconnected LMS, TMS, ERP, and Angular portals.
                       </p>
                     </div>
 
-                    <div
-                      style={{
-                        background: 'linear-gradient(180deg, #eff6ff 0%, #ffffff 100%)',
-                        padding: '1.25rem',
-                        borderRadius: '12px',
-                        border: '1px solid #bfdbfe',
-                        boxShadow: '0 2px 6px rgba(37, 99, 235, 0.06)',
-                      }}
-                    >
+                    <div style={{ background: 'linear-gradient(180deg, #eff6ff 0%, #ffffff 100%)', padding: '1.25rem', borderRadius: '12px', border: '1px solid #bfdbfe' }}>
                       <div style={{ fontSize: '2rem', fontWeight: 800, color: '#2563eb', lineHeight: 1 }}>1-Click</div>
-                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>
-                        Instant Offboarding
-                      </div>
+                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>Instant Offboarding</div>
                       <p style={{ fontSize: '0.85rem', color: '#475569', margin: '0.35rem 0 0', lineHeight: 1.45 }}>
-                        Revoking a departing employee in Keycloak revokes access across LMS, TMS, and ERP simultaneously in real-time.
+                        Revoking a departing employee in Keycloak revokes access across LMS, TMS, ERP, and Angular simultaneously in real-time.
                       </p>
                     </div>
 
-                    <div
-                      style={{
-                        background: 'linear-gradient(180deg, #faf5ff 0%, #ffffff 100%)',
-                        padding: '1.25rem',
-                        borderRadius: '12px',
-                        border: '1px solid #e9d5ff',
-                        boxShadow: '0 2px 6px rgba(147, 51, 234, 0.06)',
-                      }}
-                    >
+                    <div style={{ background: 'linear-gradient(180deg, #faf5ff 0%, #ffffff 100%)', padding: '1.25rem', borderRadius: '12px', border: '1px solid #e9d5ff' }}>
                       <div style={{ fontSize: '2rem', fontWeight: 800, color: '#9333ea', lineHeight: 1 }}>&lt; 1 Day</div>
-                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>
-                        New Product Integration
-                      </div>
+                      <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '0.5rem', fontSize: '1rem' }}>New Product Integration</div>
                       <p style={{ fontSize: '0.85rem', color: '#475569', margin: '0.35rem 0 0', lineHeight: 1.45 }}>
                         M&A acquisitions or new internal micro-apps connect via standard OIDC/PKCE with zero custom auth code.
                       </p>
@@ -250,9 +291,7 @@ export const ExecutivePitchModal: React.FC = () => {
                   </div>
 
                   <div style={{ backgroundColor: '#f8fafc', padding: '1rem 1.25rem', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                    <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: '#1e293b' }}>
-                      💼 Annual Productivity & Cost Impact
-                    </h4>
+                    <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem', color: '#1e293b' }}>💼 Annual Productivity & Cost Impact</h4>
                     <p style={{ margin: 0, fontSize: '0.875rem', color: '#475569', lineHeight: 1.5 }}>
                       For an enterprise with 1,000 employees, eliminating daily cross-app authentication friction saves ~15,000 productive hours annually while drastically cutting IT helpdesk spend.
                     </p>
@@ -260,38 +299,21 @@ export const ExecutivePitchModal: React.FC = () => {
                 </div>
               )}
 
+              {/* TECH TAB */}
               {activeTab === 'tech' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
-                    <div
-                      style={{
-                        backgroundColor: '#f0fdf4',
-                        padding: '1.25rem',
-                        borderRadius: '12px',
-                        border: '1px solid #bbf7d0',
-                      }}
-                    >
+                    <div style={{ backgroundColor: '#f0fdf4', padding: '1.25rem', borderRadius: '12px', border: '1px solid #bbf7d0' }}>
                       <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#15803d' }}>0 DB Queries</div>
-                      <div style={{ fontWeight: 700, color: '#14532d', marginTop: '0.25rem', fontSize: '0.95rem' }}>
-                        Stateless API Authentication
-                      </div>
+                      <div style={{ fontWeight: 700, color: '#14532d', marginTop: '0.25rem', fontSize: '0.95rem' }}>Stateless API Authentication</div>
                       <p style={{ fontSize: '0.85rem', color: '#166534', margin: '0.4rem 0 0', lineHeight: 1.45 }}>
                         Backend APIs verify asymmetric RS256 token signatures in memory via JWKS public keys without database load.
                       </p>
                     </div>
 
-                    <div
-                      style={{
-                        backgroundColor: '#eff6ff',
-                        padding: '1.25rem',
-                        borderRadius: '12px',
-                        border: '1px solid #bfdbfe',
-                      }}
-                    >
+                    <div style={{ backgroundColor: '#eff6ff', padding: '1.25rem', borderRadius: '12px', border: '1px solid #bfdbfe' }}>
                       <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1d4ed8' }}>Multi-Stack</div>
-                      <div style={{ fontWeight: 700, color: '#1e3a8a', marginTop: '0.25rem', fontSize: '0.95rem' }}>
-                        Polyglot Framework Support
-                      </div>
+                      <div style={{ fontWeight: 700, color: '#1e3a8a', marginTop: '0.25rem', fontSize: '0.95rem' }}>Polyglot Framework Support</div>
                       <p style={{ fontSize: '0.85rem', color: '#1e40af', margin: '0.4rem 0 0', lineHeight: 1.45 }}>
                         First-class developer guides for React, Angular, Node.js (Express), and .NET 8 (ASP.NET Core C#).
                       </p>
@@ -325,47 +347,20 @@ export const ExecutivePitchModal: React.FC = () => {
                 </div>
               )}
 
+              {/* SECURITY TAB */}
               {activeTab === 'security' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
                     {[
-                      {
-                        title: '🔒 Zero Password Sprawl',
-                        desc: 'Product databases store zero password hashes, eliminating corporate credential leak liability.',
-                      },
-                      {
-                        title: '🛡️ PKCE (S256) Protection',
-                        desc: 'Protects single-page applications against authorization code interception attacks.',
-                      },
-                      {
-                        title: '🔑 Asymmetric RS256 Trust',
-                        desc: 'Cryptographic public-key verification eliminates shared API secrets across backend services.',
-                      },
-                      {
-                        title: '🚪 Centralized Single Logout (SLO)',
-                        desc: 'Single-click logout in any product invalidates the corporate session across all connected applications.',
-                      },
-                      {
-                        title: '📋 SOC 2 & ISO 27001 Ready',
-                        desc: 'Centralized immutable audit trail of all logins, failed attempts, and role elevations.',
-                      },
-                      {
-                        title: '🌍 GDPR / Privacy By Design',
-                        desc: 'Product databases reference non-sensitive Keycloak sub UUIDs without storing PII credentials.',
-                      },
+                      { title: '🔒 Zero Password Sprawl', desc: 'Product databases store zero password hashes, eliminating corporate credential leak liability.' },
+                      { title: '🛡️ PKCE (S256) Protection', desc: 'Protects single-page applications against authorization code interception attacks.' },
+                      { title: '🔑 Asymmetric RS256 Trust', desc: 'Cryptographic public-key verification eliminates shared API secrets across backend services.' },
+                      { title: '🚪 Centralized Single Logout (SLO)', desc: 'Single-click logout in any product invalidates the corporate session across all connected applications.' },
+                      { title: '📋 SOC 2 & ISO 27001 Ready', desc: 'Centralized immutable audit trail of all logins, failed attempts, and role elevations.' },
+                      { title: '🌍 GDPR / Privacy By Design', desc: 'Product databases reference non-sensitive Keycloak sub UUIDs without storing PII credentials.' },
                     ].map((item, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          backgroundColor: '#f8fafc',
-                          padding: '1rem',
-                          borderRadius: '10px',
-                          border: '1px solid #e2e8f0',
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a', marginBottom: '0.3rem' }}>
-                          {item.title}
-                        </div>
+                      <div key={idx} style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a', marginBottom: '0.3rem' }}>{item.title}</div>
                         <p style={{ margin: 0, fontSize: '0.825rem', color: '#64748b', lineHeight: 1.45 }}>{item.desc}</p>
                       </div>
                     ))}
@@ -373,6 +368,7 @@ export const ExecutivePitchModal: React.FC = () => {
                 </div>
               )}
 
+              {/* DEMO TAB */}
               {activeTab === 'demo' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div style={{ backgroundColor: '#f0fdf4', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid #bbf7d0', fontSize: '0.85rem', color: '#166534' }}>
@@ -381,46 +377,14 @@ export const ExecutivePitchModal: React.FC = () => {
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     {[
-                      {
-                        time: '0:00 - 1:00',
-                        stage: 'The Problem Statement',
-                        action: 'Open LMS (:6001). Explain the pain of siloed auth, password fatigue, and offboarding overhead.',
-                      },
-                      {
-                        time: '1:00 - 2:00',
-                        stage: 'Initial Login & Seamless SSO',
-                        action: 'Log in as Alice on LMS. Open TMS (:6002) in a new tab -> point out zero login prompts via silent check-sso.',
-                      },
-                      {
-                        time: '2:00 - 3:00',
-                        stage: 'Stateless API Verification',
-                        action: 'Open ERP (:6003). Open Token Inspector to show RS256 claims & explain 0 DB hits on backend APIs.',
-                      },
-                      {
-                        time: '3:00 - 4:00',
-                        stage: 'Role-Based Access Control',
-                        action: 'Log in as Bob (LMS Admin) in incognito. Demonstrate LMS admin access while ERP reports block him with 403 Forbidden.',
-                      },
-                      {
-                        time: '4:00 - 5:00',
-                        stage: 'Single Logout & ROI Summary',
-                        action: 'Click "Sign Out" in ERP. Refresh LMS and TMS tabs to prove instant ecosystem-wide revocation.',
-                      },
+                      { time: '0:00 - 1:00', stage: 'The Problem Statement', action: 'Open LMS (:6001). Explain the pain of siloed auth, password fatigue, and offboarding overhead.' },
+                      { time: '1:00 - 2:00', stage: 'Initial Login & Seamless SSO', action: 'Log in as Alice on LMS. Open TMS (:6002) in a new tab -> point out zero login prompts via silent check-sso.' },
+                      { time: '2:00 - 3:00', stage: 'Stateless API Verification', action: 'Open ERP (:6003). Open Token Inspector to show RS256 claims & explain 0 DB hits on backend APIs.' },
+                      { time: '3:00 - 4:00', stage: 'Role-Based Access Control', action: 'Log in as Bob (LMS Admin) in incognito. Demonstrate LMS admin access while ERP reports block him with 403 Forbidden.' },
+                      { time: '4:00 - 5:00', stage: 'Single Logout & ROI Summary', action: 'Click "Sign Out" in ERP. Refresh LMS and TMS tabs to prove instant ecosystem-wide revocation.' },
                     ].map((step, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          gap: '1rem',
-                          padding: '0.75rem 1rem',
-                          backgroundColor: '#f8fafc',
-                          borderRadius: '8px',
-                          border: '1px solid #e2e8f0',
-                        }}
-                      >
-                        <div style={{ minWidth: '90px', fontWeight: 700, fontSize: '0.85rem', color: '#2563eb' }}>
-                          {step.time}
-                        </div>
+                      <div key={idx} style={{ display: 'flex', gap: '1rem', padding: '0.75rem 1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ minWidth: '90px', fontWeight: 700, fontSize: '0.85rem', color: '#2563eb' }}>{step.time}</div>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>{step.stage}</div>
                           <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '0.2rem' }}>{step.action}</div>
@@ -444,7 +408,7 @@ export const ExecutivePitchModal: React.FC = () => {
               }}
             >
               <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                📖 Full Whitepaper: <code style={{ color: '#0f172a' }}>docs/pitch/executive-pitch-deck.md</code>
+                📖 Guide: <code style={{ color: '#0f172a' }}>docs/keycloak-explained-like-im-5.md</code>
               </div>
               <button
                 onClick={() => setIsOpen(false)}

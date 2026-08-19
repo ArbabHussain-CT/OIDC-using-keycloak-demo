@@ -20,6 +20,7 @@ const REQUIRED_DOC_FILES = [
   'architecture/security-and-trust-model.md',
   'pitch/executive-pitch-deck.md',
   'pitch/live-demo-script.md',
+  'keycloak-explained-like-im-5.md',
 ];
 
 async function runDocumentationVerification() {
@@ -138,6 +139,13 @@ async function runDocumentationVerification() {
   assert(demoScriptContent.includes('5-Minute Executive Live Demonstration Script'), 'Live demo script header exists');
   assert(demoScriptContent.includes('alice'), 'Live demo script references Alice test scenario');
   assert(demoScriptContent.includes('bob'), 'Live demo script references Bob RBAC scenario');
+
+  // 10. Check ELI5 Guide
+  console.log("\n[Test 10: Keycloak Explained Like I'm 5 Guide]");
+  const eli5Content = fs.readFileSync(path.join(DOCS_DIR, 'keycloak-explained-like-im-5.md'), 'utf-8');
+  assert(eli5Content.includes('Wristband'), 'ELI5 guide contains theme park wristband analogy');
+  assert(eli5Content.includes('Rollercoaster'), 'ELI5 guide references LMS rollercoaster');
+  assert(eli5Content.toLowerCase().includes('digital signature'), 'ELI5 guide explains digital signature');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);

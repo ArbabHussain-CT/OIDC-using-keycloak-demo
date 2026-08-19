@@ -36,6 +36,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ## 💼 Executive Pitch & Stakeholder Collateral
 
+- **[Keycloak Explained Like I'm 5 Years Old (ELI5)](keycloak-explained-like-im-5.md)**
+  The ultimate non-technical guide explaining Single Sign-On (SSO), JWT tokens, and Keycloak architecture using the Theme Park Wristband analogy.
+
 - **[Executive Pitch & ROI Whitepaper](pitch/executive-pitch-deck.md)**
   Strategic business value propositions, quantified ROI metrics (85%+ ticket reduction, 1-click offboarding), architectural throughput advantages, and SOC 2/ISO compliance benefits.
 
