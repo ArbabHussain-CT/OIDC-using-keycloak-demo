@@ -17,6 +17,16 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ---
 
+## 🏛️ Enterprise Architecture & Security Specifications
+
+- **[Enterprise SSO Architecture & Sequence Flows](architecture/enterprise-sso-architecture.md)**
+  Complete system topology and 5 end-to-end Mermaid sequence diagrams covering PKCE Login, Cross-Product Silent SSO, Stateless JWKS API Validation, Single Logout (SLO), and Token Lifecycle Renewal.
+
+- **[Security, Claims & Trust Model Guide](architecture/security-and-trust-model.md)**
+  Asymmetric RS256 cryptographic trust model, Token Claims Dictionary, session boundary isolation, and enterprise threat modeling matrix.
+
+---
+
 ## 🏢 Reference Products & Ports
 
 | Product | Frontend URL / Stack | Backend API URL / Stack | Keycloak Client ID | Default Role |
