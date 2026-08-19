@@ -49,6 +49,7 @@ The MVP feature set in build-plan order. Headline features are **16. Cross-appli
 42. **9-Dot App Switcher (Waffle Menu)** - Create a unified top navigation app launcher (similar to Google / Zoho) across LMS, TMS, ERP, and Angular for 1-click seamless cross-product switching.
 43. **B2B & B2C Workspace Context** - Implement dynamic Organization (B2B tenant) and Personal Workspace (B2C) context with tenant_id claims and multi-tenant row-level security.
 44. **App Subscription Gate & Paywall** - Demonstrate commercial app licensing, subscription gating (Zoho One bundle vs per-app tiers), and simulated upgrade modals for unpurchased apps.
+45. **B2B & B2C Self-Service Registration & Onboarding** - Implement automated registration flow, personal vs organization workspace provisioning wizard, and team member invitation simulation.
 
 ## Data model
 
