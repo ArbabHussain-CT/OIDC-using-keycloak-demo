@@ -29,7 +29,8 @@
     "test:token-claims": "NODE_ENV=test tsx scripts/test-token-claims.ts",
     "test:error-handling": "NODE_ENV=test tsx scripts/test-error-handling.ts",
     "test:shared-packages": "NODE_ENV=test tsx scripts/test-shared-packages.ts",
-    "test:integration-simulation": "NODE_ENV=test tsx scripts/test-integration-simulation.ts"
+    "test:integration-simulation": "NODE_ENV=test tsx scripts/test-integration-simulation.ts",
+    "test:docs": "NODE_ENV=test tsx scripts/test-documentation-links.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
