@@ -27,7 +27,7 @@
 * [x] 23. **Shared integration package** - create optional shared frontend/backend integration utilities that simplify Keycloak integration without coupling the three applications
 
 
-* [ ] 24. **Existing-application integration simulation** - demonstrate how an existing independent LMS, TMS, and ERP could add SSO with minimal changes
+* [x] 24. **Existing-application integration simulation** - demonstrate how an existing independent LMS, TMS, and ERP could add SSO with minimal changes
 * [ ] 25. **Integration documentation** - document the exact changes required to integrate Keycloak into an existing frontend and backend
 * [ ] 26. **Architecture documentation** - document the complete enterprise SSO architecture and request/token flows
 * [ ] 27. **End-to-end SSO demonstration** - verify LMS → TMS → ERP login, authorization, API access, session expiry, and logout
