@@ -24,6 +24,7 @@ const REQUIRED_DOC_FILES = [
   'keycloak-admin-and-multi-tenancy-guide.md',
   'enterprise-customer-setup-and-onboarding.md',
   'zoho-odoo-multi-product-ecosystem-guide.md',
+  'b2b-b2c-zoho-odoo-platform-architecture.md',
 ];
 
 async function runDocumentationVerification() {
@@ -171,6 +172,13 @@ async function runDocumentationVerification() {
   assert(zohoContent.includes('Zoho'), 'Zoho guide covers Zoho multi-app ecosystem');
   assert(zohoContent.includes('Odoo'), 'Zoho guide covers Odoo OAuth/OIDC integration');
   assert(zohoContent.includes('auth_oauth'), 'Zoho guide references Odoo auth_oauth module');
+
+  // 14. Check B2B & B2C Platform Architecture Guide
+  console.log('\n[Test 14: B2B & B2C Multi-Product SaaS Platform Guide]');
+  const b2bContent = fs.readFileSync(path.join(DOCS_DIR, 'b2b-b2c-zoho-odoo-platform-architecture.md'), 'utf-8');
+  assert(b2bContent.includes('B2B'), 'B2B/B2C guide covers B2B enterprise workflows');
+  assert(b2bContent.includes('B2C'), 'B2B/B2C guide covers B2C personal workspaces');
+  assert(b2bContent.includes('Row-Level Security'), 'B2B/B2C guide covers multi-tenant database RLS');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);

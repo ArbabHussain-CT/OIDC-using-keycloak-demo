@@ -36,6 +36,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ## 💼 Executive Pitch & Stakeholder Collateral
 
+- **[Building a B2B & B2C SaaS Platform (Zoho / Odoo Architecture)](b2b-b2c-zoho-odoo-platform-architecture.md)**
+  Complete architecture blueprint for launching a commercial multi-product SaaS platform — B2B organization provisioning, B2C self-service workspaces, Stripe app subscription licensing, and row-level multi-tenancy.
+
 - **[Building a "Zoho / Odoo" Multi-Product Suite with Keycloak](zoho-odoo-multi-product-ecosystem-guide.md)**
   How Keycloak powers a unified multi-app ecosystem like Zoho One or Odoo — architecture for custom multi-product suites and connecting real third-party Odoo / Zoho / Nextcloud instances via OIDC / SAML.
 
