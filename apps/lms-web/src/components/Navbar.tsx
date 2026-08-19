@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { UserProfile } from './UserProfile';
+import { ExecutivePitchModal } from './ExecutivePitchModal';
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, isLoading, login, logout } = useAuth();
@@ -31,7 +32,8 @@ export const Navbar: React.FC = () => {
           </a>
         </nav>
 
-        <div className="navbar-actions">
+        <div className="navbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <ExecutivePitchModal />
           {isLoading ? (
             <div className="auth-loading-pill">Connecting SSO...</div>
           ) : isAuthenticated ? (

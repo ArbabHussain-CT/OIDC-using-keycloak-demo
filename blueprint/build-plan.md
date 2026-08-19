@@ -31,7 +31,7 @@
 * [x] 25. **Integration documentation** - document the exact changes required to integrate Keycloak into an existing frontend and backend
 * [x] 26. **Architecture documentation** - document the complete enterprise SSO architecture and request/token flows
 * [x] 27. **End-to-end SSO demonstration** - verify LMS → TMS → ERP login, authorization, API access, session expiry, and logout
-* [ ] 28. **Pitch-ready demonstration** - prepare a clean demo flow showing the business and technical value of centralized SSO
+* [x] 28. **Pitch-ready demonstration** - prepare a clean demo flow showing the business and technical value of centralized SSO
 
 ## Post-MVP
 

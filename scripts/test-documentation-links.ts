@@ -18,6 +18,8 @@ const REQUIRED_DOC_FILES = [
   'e2e-demo-guide.md',
   'architecture/enterprise-sso-architecture.md',
   'architecture/security-and-trust-model.md',
+  'pitch/executive-pitch-deck.md',
+  'pitch/live-demo-script.md',
 ];
 
 async function runDocumentationVerification() {
@@ -124,6 +126,18 @@ async function runDocumentationVerification() {
   assert(securityContent.includes('resource_access[client].roles'), 'Security model documents client-scoped roles');
   assert(securityContent.includes('PKCE (S256)'), 'Threat model covers PKCE authorization code interception mitigation');
   assert(securityContent.includes('Cross-Site Request Forgery (CSRF)'), 'Threat model covers CSRF elimination via Bearer headers');
+
+  // 9. Check Executive Pitch Deck & Live Demo Script
+  console.log('\n[Test 9: Executive Pitch Collateral & Live Demo Script]');
+  const pitchContent = fs.readFileSync(path.join(DOCS_DIR, 'pitch/executive-pitch-deck.md'), 'utf-8');
+  assert(pitchContent.includes('85%+'), 'Pitch whitepaper documents 85%+ ticket reduction metric');
+  assert(pitchContent.includes('0 DB queries'), 'Pitch whitepaper documents 0 DB queries stateless API auth');
+  assert(pitchContent.includes('SOC 2'), 'Pitch whitepaper documents SOC 2 & ISO compliance alignment');
+
+  const demoScriptContent = fs.readFileSync(path.join(DOCS_DIR, 'pitch/live-demo-script.md'), 'utf-8');
+  assert(demoScriptContent.includes('5-Minute Executive Live Demonstration Script'), 'Live demo script header exists');
+  assert(demoScriptContent.includes('alice'), 'Live demo script references Alice test scenario');
+  assert(demoScriptContent.includes('bob'), 'Live demo script references Bob RBAC scenario');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);
