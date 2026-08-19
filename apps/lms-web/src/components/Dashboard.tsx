@@ -18,9 +18,11 @@ export const Dashboard: React.FC = () => {
   const [loadingCourses, setLoadingCourses] = useState<boolean>(false);
   const [coursesError, setCoursesError] = useState<string | null>(null);
   const [apiHealth, setApiHealth] = useState<{ status: string; port: number } | null>(null);
+  const isFetchingRef = React.useRef(false);
 
   const loadCourses = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || isFetchingRef.current) return;
+    isFetchingRef.current = true;
     setLoadingCourses(true);
     setCoursesError(null);
     try {
@@ -31,6 +33,7 @@ export const Dashboard: React.FC = () => {
       setCoursesError(msg);
     } finally {
       setLoadingCourses(false);
+      isFetchingRef.current = false;
     }
   }, [isAuthenticated]);
 
@@ -50,10 +53,8 @@ export const Dashboard: React.FC = () => {
     };
 
     window.addEventListener('sso:workspace-change', handleWorkspaceChange);
-    window.addEventListener('storage', handleWorkspaceChange);
     return () => {
       window.removeEventListener('sso:workspace-change', handleWorkspaceChange);
-      window.removeEventListener('storage', handleWorkspaceChange);
     };
   }, [isAuthenticated, loadCourses]);
 

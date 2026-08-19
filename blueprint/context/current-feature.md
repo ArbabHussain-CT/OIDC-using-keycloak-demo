@@ -1,15 +1,8 @@
 # Current Feature
 
-*(nothing in progress)*
+> **Generated file.** The active feature, fix, or rollback spec being worked on.
+> Edit this file via `/feature`, `/fix`, or `/rollback`. `/implement` builds it
+> step by step, and `/complete` archives it to `blueprint/history/` and resets
+> this file to its stub.
 
-To start a planned feature from `blueprint/build-plan.md`, run:
-
-    /feature [number or name]
-
-To document an ad-hoc bug or change, run:
-
-    /fix <description>
-
-To reverse a completed feature safely, run:
-
-    /rollback <number or name>
+_No feature, fix, or rollback in progress. Run `/feature`, `/fix`, or `/rollback` to begin._

@@ -5,13 +5,14 @@ import { requireAuth } from './auth/middleware.js';
 import { requisitionsRouter } from './routes/requisitions.js';
 import { ledgerRouter } from './routes/ledger.js';
 import { userRouter } from './routes/user.js';
+import { inviteRouter } from './routes/invite.js';
 
 
 const app = express();
 const PORT = Number(process.env.PORT) || PRODUCT_PORTS.ERP_API;
 
 app.use(cors({
-  origin: ['http://localhost:6003', 'http://localhost:6001', 'http://localhost:6002'],
+  origin: ['http://localhost:6003', 'http://localhost:6001', 'http://localhost:6002', 'http://localhost:6004'],
   credentials: true,
 }));
 app.use(express.json());
@@ -28,10 +29,10 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 // Authenticated user profile identity from JWT claims
-app.get('/api/me', requireAuth, (req: Request, res: Response) => {
+app.get('/api/me', requireAuth, (_req: Request, res: Response) => {
   res.json({
     authenticated: true,
-    user: req.user,
+    user: _req.user,
   });
 });
 
@@ -43,6 +44,9 @@ app.use('/api/ledger', ledgerRouter);
 
 // User identity mapping routes
 app.use('/api/user', userRouter);
+
+// Team invitation routes
+app.use('/api/invite', inviteRouter);
 
 
 // Global 404 handler

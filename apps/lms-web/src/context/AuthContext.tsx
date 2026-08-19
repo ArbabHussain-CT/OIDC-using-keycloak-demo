@@ -18,6 +18,7 @@ export interface AuthContextType {
   secondsRemaining: number;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+  register: () => Promise<void>;
   hasRole: (role: string) => boolean;
   refreshToken: (minValidity?: number) => Promise<string | null>;
 }
@@ -109,6 +110,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const register = async () => {
+    try {
+      await keycloak.register({
+        redirectUri: window.location.origin + '/',
+      });
+    } catch (err) {
+      console.error('[LMS Auth] register error:', err);
+    }
+  };
+
   const logout = async () => {
     try {
       await keycloak.logout({
@@ -118,7 +129,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.error('[LMS Auth] logout error:', err);
     }
   };
-
 
   const hasRole = (role: string): boolean => {
     if (!user || !user.roles) return false;
@@ -150,6 +160,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         secondsRemaining,
         login,
         logout,
+        register,
         hasRole,
         refreshToken,
       }}

@@ -143,6 +143,10 @@ export const KeycloakAuthProvider: React.FC<KeycloakAuthProviderProps> = ({
     await keycloak.login();
   };
 
+  const register = async () => {
+    await keycloak.register();
+  };
+
   const logout = async () => {
     await keycloak.logout({
       redirectUri: window.location.origin,
@@ -191,6 +195,7 @@ export const KeycloakAuthProvider: React.FC<KeycloakAuthProviderProps> = ({
       secondsRemaining,
       login,
       logout,
+      register,
       hasRole,
       hasRealmRole,
       hasClientRole,

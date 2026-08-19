@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { requireRole } from '../auth/middleware.js';
+import { requireAuth, requireRole, requireTenantAccess } from '../auth/middleware.js';
 
 export interface Ticket {
   id: string;
@@ -87,9 +87,12 @@ export const tickets: Ticket[] = [...initialTickets];
 
 const router = Router();
 
+// Apply auth to tickets router
+router.use(requireAuth);
+
 // GET /api/tickets - Authenticated ticket list scoped by X-Tenant-ID
-router.get('/', (req: Request, res: Response) => {
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+router.get('/', requireTenantAccess(), (req: Request, res: Response) => {
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
   const tenantTickets = tickets.filter((t) => t.tenantId === tenantId);
 
   res.json({
@@ -101,9 +104,9 @@ router.get('/', (req: Request, res: Response) => {
 });
 
 // POST /api/tickets - Create ticket
-router.post('/', (req: Request, res: Response) => {
+router.post('/', requireTenantAccess(), (req: Request, res: Response) => {
   const { title, category = 'General Support', priority = 'MEDIUM' } = req.body;
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
 
   if (!title || typeof title !== 'string' || !title.trim()) {
     res.status(400).json({

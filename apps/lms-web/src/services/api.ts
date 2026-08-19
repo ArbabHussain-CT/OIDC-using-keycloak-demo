@@ -1,4 +1,5 @@
 import keycloak from './keycloak';
+import { isUserAuthorizedForTenant, getUserWorkspaces } from '@corporate-sso/shared-types';
 
 export interface Course {
   id: string;
@@ -69,10 +70,31 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   const startTime = Date.now();
   const url = `${LMS_API_URL}${endpoint}`;
   const method = options.method || 'GET';
-  const activeTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') || 'org_acme_101' : 'org_acme_101';
+
+  let activeTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') || '' : '';
+  const currentUsername = (keycloak.tokenParsed as Record<string, unknown> | undefined)?.preferred_username as string | undefined;
+
+  let customTenantIds: string[] = [];
+  if (currentUsername && typeof window !== 'undefined') {
+    const userKey = currentUsername.toLowerCase().trim();
+    const customRaw = localStorage.getItem(`sso_custom_workspaces_${userKey}`);
+    const customWorkspaces = customRaw ? JSON.parse(customRaw) : [];
+    customTenantIds = customWorkspaces.map((w: any) => w.tenantId);
+    if (!isUserAuthorizedForTenant(currentUsername, activeTenant, customWorkspaces)) {
+      const workspaces = getUserWorkspaces(currentUsername, customWorkspaces);
+      if (workspaces.length > 0) {
+        activeTenant = workspaces[0].tenantId;
+        localStorage.setItem('sso_active_tenant', activeTenant);
+      }
+    }
+  }
+
+  if (!activeTenant) activeTenant = 'org_acme_101';
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'X-Tenant-ID': activeTenant,
+    ...(customTenantIds.length > 0 ? { 'X-User-Workspaces': customTenantIds.join(',') } : {}),
     ...(options.headers as Record<string, string> || {}),
   };
 

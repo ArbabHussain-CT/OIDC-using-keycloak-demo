@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import { AuthenticatedUser, WorkspaceInfo, DEFAULT_WORKSPACES } from '@corporate-sso/shared-types';
+import { AuthenticatedUser, WorkspaceInfo, DEFAULT_WORKSPACES, isUserAuthorizedForTenant } from '@corporate-sso/shared-types';
 import { createTokenVerifier, TokenVerifier, TokenVerifierConfig } from './verifier.js';
 
 declare global {
@@ -45,11 +45,21 @@ export function createAuthMiddleware(verifierOrConfig: TokenVerifier | TokenVeri
 }
 
 export function createTenantMiddleware(defaultTenantId = 'org_acme_101'): RequestHandler {
-  return (req: Request, _res: Response, next: NextFunction): void => {
+  return (req: Request, res: Response, next: NextFunction): void => {
     const headerTenant = req.headers['x-tenant-id'] as string;
     const queryTenant = req.query.tenant_id as string;
     const userTenant = req.user?.tenantId;
     const resolvedTenant = headerTenant || queryTenant || userTenant || defaultTenantId;
+
+    if (req.user && !isUserAuthorizedForTenant(req.user.username, resolvedTenant)) {
+      res.status(403).json({
+        error: 'Forbidden',
+        message: `Tenant access denied. User '${req.user.username}' is not an authorized member of organization '${resolvedTenant}'.`,
+        tenantId: resolvedTenant,
+        user: req.user.username,
+      });
+      return;
+    }
 
     req.tenantId = resolvedTenant;
     req.workspace = DEFAULT_WORKSPACES.find((w) => w.tenantId === resolvedTenant) || {
@@ -63,6 +73,32 @@ export function createTenantMiddleware(defaultTenantId = 'org_acme_101'): Reques
       activeApps: ['lms', 'tms', 'erp', 'angular'],
     };
 
+    next();
+  };
+}
+
+export function requireTenantAccess(): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({
+        error: 'Unauthorized',
+        message: 'Authentication required prior to tenant verification',
+      });
+      return;
+    }
+
+    const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || req.user.tenantId || 'org_acme_101';
+    if (!isUserAuthorizedForTenant(req.user.username, tenantId)) {
+      res.status(403).json({
+        error: 'Forbidden',
+        message: `Tenant access denied. User '${req.user.username}' is not an authorized member of organization '${tenantId}'.`,
+        tenantId,
+        user: req.user.username,
+      });
+      return;
+    }
+
+    req.tenantId = tenantId;
     next();
   };
 }

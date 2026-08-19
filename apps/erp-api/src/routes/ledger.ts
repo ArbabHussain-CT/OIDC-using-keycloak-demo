@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { requireAuth, requireRole } from '../auth/middleware.js';
+import { requireAuth, requireRole, requireTenantAccess } from '../auth/middleware.js';
 
 export interface LedgerEntry {
   id: string;
@@ -81,9 +81,10 @@ export const ledgerRouter = Router();
 // General Ledger routes require authentication, erp-admin role, and scope by X-Tenant-ID
 ledgerRouter.use(requireAuth);
 ledgerRouter.use(requireRole('erp-admin'));
+ledgerRouter.use(requireTenantAccess());
 
 ledgerRouter.get('/', (req: Request, res: Response) => {
-  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
   const tenantLedger = ledger.filter((l) => l.tenantId === tenantId);
 
   res.json({
