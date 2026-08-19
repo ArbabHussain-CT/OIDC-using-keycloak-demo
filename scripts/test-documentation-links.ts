@@ -23,6 +23,7 @@ const REQUIRED_DOC_FILES = [
   'keycloak-explained-like-im-5.md',
   'keycloak-admin-and-multi-tenancy-guide.md',
   'enterprise-customer-setup-and-onboarding.md',
+  'zoho-odoo-multi-product-ecosystem-guide.md',
 ];
 
 async function runDocumentationVerification() {
@@ -163,6 +164,13 @@ async function runDocumentationVerification() {
   assert(setupContent.includes('5-Day Fast-Track'), 'Customer setup guide includes 5-day roadmap');
   assert(setupContent.includes('Microsoft Entra ID'), 'Customer setup guide covers Microsoft Entra ID federation');
   assert(setupContent.includes('CNAME'), 'Customer setup guide covers DNS subdomains');
+
+  // 13. Check Zoho & Odoo Multi-Product Guide
+  console.log('\n[Test 13: Zoho & Odoo Multi-Product Ecosystem Guide]');
+  const zohoContent = fs.readFileSync(path.join(DOCS_DIR, 'zoho-odoo-multi-product-ecosystem-guide.md'), 'utf-8');
+  assert(zohoContent.includes('Zoho'), 'Zoho guide covers Zoho multi-app ecosystem');
+  assert(zohoContent.includes('Odoo'), 'Zoho guide covers Odoo OAuth/OIDC integration');
+  assert(zohoContent.includes('auth_oauth'), 'Zoho guide references Odoo auth_oauth module');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);

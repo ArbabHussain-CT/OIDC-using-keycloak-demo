@@ -36,6 +36,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ## 💼 Executive Pitch & Stakeholder Collateral
 
+- **[Building a "Zoho / Odoo" Multi-Product Suite with Keycloak](zoho-odoo-multi-product-ecosystem-guide.md)**
+  How Keycloak powers a unified multi-app ecosystem like Zoho One or Odoo — architecture for custom multi-product suites and connecting real third-party Odoo / Zoho / Nextcloud instances via OIDC / SAML.
+
 - **[Enterprise Customer Setup & Onboarding Playbook](enterprise-customer-setup-and-onboarding.md)**
   How to sell, configure, and deploy this Corporate SSO & Multi-Product suite for a new enterprise client in under 5 days (IdP federation, subdomain routing, group mapping, and cutover).
 
