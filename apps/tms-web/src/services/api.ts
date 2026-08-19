@@ -72,8 +72,10 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   const startTime = Date.now();
   const url = `${TMS_API_URL}${endpoint}`;
   const method = options.method || 'GET';
+  const activeTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') || 'org_acme_101' : 'org_acme_101';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Tenant-ID': activeTenant,
     ...(options.headers as Record<string, string> || {}),
   };
 

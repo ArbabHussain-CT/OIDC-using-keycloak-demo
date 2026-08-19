@@ -51,6 +51,17 @@ export const Dashboard: React.FC = () => {
     if (isAuthenticated) {
       loadTickets();
     }
+
+    const handleWorkspaceChange = () => {
+      loadTickets();
+    };
+
+    window.addEventListener('sso:workspace-change', handleWorkspaceChange);
+    window.addEventListener('storage', handleWorkspaceChange);
+    return () => {
+      window.removeEventListener('sso:workspace-change', handleWorkspaceChange);
+      window.removeEventListener('storage', handleWorkspaceChange);
+    };
   }, [isAuthenticated, loadTickets]);
 
   const handleCreateTicket = async (e: React.FormEvent) => {

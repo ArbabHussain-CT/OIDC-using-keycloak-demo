@@ -51,3 +51,4 @@
 * [x] 42. **9-Dot App Switcher (Waffle Menu)** - create a unified top navigation app launcher (similar to Google / Zoho) across LMS, TMS, ERP, and Angular for 1-click seamless cross-product switching
 * [x] 43. **B2B & B2C Workspace Context** - implement dynamic Organization (B2B tenant) and Personal Workspace (B2C) context with tenant_id claims and multi-tenant row-level security
 * [ ] 44. **App Subscription Gate & Paywall** - demonstrate commercial app licensing, subscription gating (Zoho One bundle vs per-app tiers), and simulated upgrade modals for unpurchased apps
+* [ ] 45. **B2B & B2C Self-Service Registration & Onboarding** - implement automated registration flow, personal vs organization workspace provisioning wizard, and team member invitation simulation

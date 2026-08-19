@@ -1250,3 +1250,31 @@ To transition from an internal corporate SSO proof-of-concept into a commercial 
 2. **Organization / Personal Workspace Context**: Top-level tenant context that tags all authenticated API actions with `tenant_id` for multi-tenant database separation.
 3. **App Subscription Gates**: Visual locks and API paywall middleware that enforce licensing boundaries based on tenant subscription status.
 
+
+### 4. B2B & B2C Self-Service Registration & Automated Provisioning
+
+To enable frictionless customer acquisition without manual IT intervention, the platform implements an automated onboarding engine:
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                     SELF-SERVICE REGISTRATION & ONBOARDING                       │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ 👤 B2C Self-Service (Individual / Freelancer):                                   │
+│   1. User visits /register or signs in via Google Social Login                   │
+│   2. Keycloak creates user account & issues standard JWT                         │
+│   3. Provisioning engine initializes Personal Workspace (personal_<user_id>)     │
+│   4. User lands in Personal Dashboard with Starter / Free-Tier App Access        │
+│                                                                                  │
+│ 🏢 B2B Self-Service (SMB / Corporate Organization):                             │
+│   1. Admin visits "Start Company Free Trial" setup wizard                        │
+│   2. Enters Company Name (e.g. "Stark Industries"), Slug, and Work Email         │
+│   3. Keycloak creates Admin user + provisions Organization Group (org_stark_101) │
+│   4. Admin assigns subscription tier and invites colleagues via email invites    │
+│   5. Invited members authenticate via SSO and join the company workspace         │
+│                                                                                  │
+│ 🏛️ B2B Enterprise (Custom IdP Federation):                                       │
+│   1. Enterprise client configures Azure AD / Okta / SAML with sales              │
+│   2. Keycloak Identity Brokering routes domain (@stark.com) to corporate IdP     │
+│   3. JIT (Just-In-Time) provisioning maps corporate AD groups to platform roles  │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```

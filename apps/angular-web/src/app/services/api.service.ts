@@ -22,6 +22,9 @@ export class ApiService {
     const token = await this.getValidToken();
     const headers = new Headers(options.headers || {});
 
+    const activeTenant = localStorage.getItem('sso_active_tenant') || 'org_acme_101';
+    headers.set('X-Tenant-ID', activeTenant);
+
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }

@@ -3,6 +3,7 @@ import { requireAuth, requireRole } from '../auth/middleware.js';
 
 export interface Course {
   id: string;
+  tenantId: string;
   title: string;
   category: string;
   duration: string;
@@ -12,50 +13,93 @@ export interface Course {
 }
 
 const courses: Course[] = [
+  // Acme Corporation Courses (B2B Org Admin)
   {
     id: 'lms-c1',
-    title: 'Corporate Information Security 2026',
+    tenantId: 'org_acme_101',
+    title: 'Acme Enterprise Security & ISO 27001',
     category: 'Security',
     duration: '2 hours',
-    studentsCount: 48,
-    createdBy: 'system',
+    studentsCount: 148,
+    createdBy: 'alice',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'lms-c2',
-    title: 'Enterprise Keycloak SSO Architecture',
+    tenantId: 'org_acme_101',
+    title: 'Enterprise Keycloak SSO & Multi-Tenancy Architecture',
     category: 'Engineering',
     duration: '4 hours',
-    studentsCount: 29,
-    createdBy: 'system',
+    studentsCount: 89,
+    createdBy: 'alice',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'lms-c3',
-    title: 'Executive Strategic Leadership',
+    tenantId: 'org_acme_101',
+    title: 'Acme Executive Strategic Leadership 2026',
     category: 'Leadership',
     duration: '6 hours',
-    studentsCount: 14,
+    studentsCount: 34,
     createdBy: 'system',
+    createdAt: new Date().toISOString(),
+  },
+
+  // Beta Dynamics LLC Courses (B2B Member)
+  {
+    id: 'lms-c4',
+    tenantId: 'org_beta_202',
+    title: 'Beta Dynamics Cloud Infrastructure & Kubernetes',
+    category: 'Cloud',
+    duration: '5 hours',
+    studentsCount: 42,
+    createdBy: 'bob',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'lms-c5',
+    tenantId: 'org_beta_202',
+    title: 'Beta Operations & Client Delivery Playbook',
+    category: 'Operations',
+    duration: '3 hours',
+    studentsCount: 19,
+    createdBy: 'bob',
+    createdAt: new Date().toISOString(),
+  },
+
+  // Personal Workspace Courses (B2C Solo)
+  {
+    id: 'lms-c6',
+    tenantId: 'personal_alice_999',
+    title: 'Solo Freelancer Full-Stack Mastery',
+    category: 'Personal Dev',
+    duration: '10 hours',
+    studentsCount: 1,
+    createdBy: 'alice',
     createdAt: new Date().toISOString(),
   },
 ];
 
 const router = Router();
 
-// GET /api/courses - Authenticated (requires any valid user token)
+// GET /api/courses - Authenticated (scoped by X-Tenant-ID)
 router.get('/', requireAuth, (req: Request, res: Response) => {
+  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantCourses = courses.filter((c) => c.tenantId === tenantId);
+
   res.json({
     app: 'corporate-lms-api',
+    tenantId,
     user: req.user,
-    courses,
-    count: courses.length,
+    courses: tenantCourses,
+    count: tenantCourses.length,
   });
 });
 
 // POST /api/courses - Admin restricted (requires lms-admin role)
 router.post('/', requireAuth, requireRole('lms-admin'), (req: Request, res: Response) => {
   const { title, category, duration } = req.body;
+  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
 
   if (!title || typeof title !== 'string' || !title.trim()) {
     res.status(400).json({
@@ -67,6 +111,7 @@ router.post('/', requireAuth, requireRole('lms-admin'), (req: Request, res: Resp
 
   const newCourse: Course = {
     id: `lms-c-${Date.now()}`,
+    tenantId,
     title: title.trim(),
     category: (category && typeof category === 'string' ? category.trim() : 'Engineering'),
     duration: (duration && typeof duration === 'string' ? duration.trim() : '3 hours'),

@@ -44,6 +44,17 @@ export const Dashboard: React.FC = () => {
     if (isAuthenticated) {
       loadCourses();
     }
+
+    const handleWorkspaceChange = () => {
+      loadCourses();
+    };
+
+    window.addEventListener('sso:workspace-change', handleWorkspaceChange);
+    window.addEventListener('storage', handleWorkspaceChange);
+    return () => {
+      window.removeEventListener('sso:workspace-change', handleWorkspaceChange);
+      window.removeEventListener('storage', handleWorkspaceChange);
+    };
   }, [isAuthenticated, loadCourses]);
 
   const [loggedOutBanner, setLoggedOutBanner] = useState<boolean>(false);
