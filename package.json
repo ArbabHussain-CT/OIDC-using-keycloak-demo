@@ -36,7 +36,8 @@
     "test:angular": "NODE_ENV=test tsx scripts/test-angular-integration.ts",
     "test:switcher": "NODE_ENV=test tsx scripts/test-app-switcher.ts",
     "test:workspaces": "NODE_ENV=test tsx scripts/test-workspace-context.ts",
-    "test:scoping": "NODE_ENV=test tsx scripts/test-tenant-data-scoping.ts"
+    "test:scoping": "NODE_ENV=test tsx scripts/test-tenant-data-scoping.ts",
+    "test:registration": "NODE_ENV=test tsx scripts/test-registration-flow.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
