@@ -48,6 +48,6 @@
 * [ ] 39. **Migration strategy** - document a phased migration strategy for integrating existing LMS, TMS, and ERP applications without rewriting them
 * [x] 40. **.NET API integration** - demonstrate ASP.NET Core (.NET 8/9 C#) Web API validating Keycloak Bearer JWTs using native Microsoft.AspNetCore.Authentication.JwtBearer
 * [x] 41. **Angular frontend integration** - demonstrate Angular Single Page Application with Keycloak SSO using keycloak-angular / OIDC PKCE
-* [ ] 42. **9-Dot App Switcher (Waffle Menu)** - create a unified top navigation app launcher (similar to Google / Zoho) across LMS, TMS, ERP, and Angular for 1-click seamless cross-product switching
+* [x] 42. **9-Dot App Switcher (Waffle Menu)** - create a unified top navigation app launcher (similar to Google / Zoho) across LMS, TMS, ERP, and Angular for 1-click seamless cross-product switching
 * [ ] 43. **B2B & B2C Workspace Context** - implement dynamic Organization (B2B tenant) and Personal Workspace (B2C) context with tenant_id claims and multi-tenant row-level security
 * [ ] 44. **App Subscription Gate & Paywall** - demonstrate commercial app licensing, subscription gating (Zoho One bundle vs per-app tiers), and simulated upgrade modals for unpurchased apps
