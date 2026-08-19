@@ -36,6 +36,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ## 💼 Executive Pitch & Stakeholder Collateral
 
+- **[Keycloak Administration & Multi-Tenancy Guide](keycloak-admin-and-multi-tenancy-guide.md)**
+  Complete Keycloak Admin Console UI walkthrough, client and role provisioning, user management, and step-by-step multi-tenancy implementation (Realm-per-Tenant vs. Organizations).
+
 - **[Keycloak Explained Like I'm 5 Years Old (ELI5)](keycloak-explained-like-im-5.md)**
   The ultimate non-technical guide explaining Single Sign-On (SSO), JWT tokens, and Keycloak architecture using the Theme Park Wristband analogy.
 

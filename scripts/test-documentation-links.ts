@@ -21,6 +21,7 @@ const REQUIRED_DOC_FILES = [
   'pitch/executive-pitch-deck.md',
   'pitch/live-demo-script.md',
   'keycloak-explained-like-im-5.md',
+  'keycloak-admin-and-multi-tenancy-guide.md',
 ];
 
 async function runDocumentationVerification() {
@@ -146,6 +147,14 @@ async function runDocumentationVerification() {
   assert(eli5Content.includes('Wristband'), 'ELI5 guide contains theme park wristband analogy');
   assert(eli5Content.includes('Rollercoaster'), 'ELI5 guide references LMS rollercoaster');
   assert(eli5Content.toLowerCase().includes('digital signature'), 'ELI5 guide explains digital signature');
+
+  // 11. Check Admin & Multi-Tenancy Guide
+  console.log('\n[Test 11: Keycloak Administration & Multi-Tenancy Guide]');
+  const adminContent = fs.readFileSync(path.join(DOCS_DIR, 'keycloak-admin-and-multi-tenancy-guide.md'), 'utf-8');
+  assert(adminContent.includes('Keycloak Admin Console'), 'Admin guide covers Admin Console UI');
+  assert(adminContent.includes('Realm-per-Tenant'), 'Admin guide documents Strategy A: Realm-per-Tenant');
+  assert(adminContent.includes('Organizations'), 'Admin guide documents Strategy B: Group/Org multi-tenancy');
+  assert(adminContent.includes('PKCE'), 'Admin guide covers PKCE client configuration');
 
   console.log('\n================================================================');
   console.log(`  All ${passedTests}/${totalTests} Documentation Verification Tests Passed!`);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 export const ExecutivePitchModal: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'roi' | 'tech' | 'security' | 'eli5' | 'demo'>('eli5');
+  const [activeTab, setActiveTab] = useState<'eli5' | 'admin' | 'roi' | 'tech' | 'security' | 'demo'>('eli5');
 
   // Close modal on Escape key
   useEffect(() => {
@@ -65,7 +65,7 @@ export const ExecutivePitchModal: React.FC = () => {
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '16px',
-              maxWidth: '860px',
+              maxWidth: '880px',
               width: '100%',
               maxHeight: '90vh',
               display: 'flex',
@@ -108,10 +108,10 @@ export const ExecutivePitchModal: React.FC = () => {
                   <span>Enterprise Keycloak SSO Architecture</span>
                 </div>
                 <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  Strategic Value, ROI & Architecture Overview
+                  Strategic Value, ROI & Keycloak Management
                 </h2>
                 <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: '#64748b' }}>
-                  Decoupled identity, zero password sprawl, stateless API scale, and 1-click corporate offboarding.
+                  Decoupled identity, multi-tenancy, zero password sprawl, stateless API scale, and complete admin controls.
                 </p>
               </div>
 
@@ -158,6 +158,7 @@ export const ExecutivePitchModal: React.FC = () => {
             >
               {[
                 { id: 'eli5', label: "🧸 Explain Like I'm 5", icon: '🎠' },
+                { id: 'admin', label: '🏢 Admin & Multi-Tenancy', icon: '⚙️' },
                 { id: 'roi', label: '💰 Business ROI', icon: '📈' },
                 { id: 'tech', label: '⚡ Architecture & Scale', icon: '🚀' },
                 { id: 'security', label: '🛡️ Security & Compliance', icon: '🔒' },
@@ -257,6 +258,71 @@ export const ExecutivePitchModal: React.FC = () => {
                         </tr>
                       </tbody>
                     </table>
+                  </div>
+                </div>
+              )}
+
+              {/* ADMIN & MULTI-TENANCY TAB */}
+              {activeTab === 'admin' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '1rem 1.25rem', borderRadius: '10px' }}>
+                    <div style={{ fontWeight: 800, color: '#15803d', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span>🏰</span> Keycloak Admin Console Access
+                    </div>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.875rem', color: '#166534', lineHeight: 1.45 }}>
+                      Hosted on <strong>Port 6080</strong>: <a href="http://localhost:6080/admin" target="_blank" rel="noreferrer" style={{ color: '#15803d', fontWeight: 700 }}>http://localhost:6080/admin ↗</a> (Credentials: <code>admin</code> / <code>admin_password</code>).
+                    </p>
+                  </div>
+
+                  {/* Multi-Tenancy Architecture Card */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
+                    <div style={{ background: '#f8fafc', padding: '0.75rem 1rem', fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>
+                      🏢 Multi-Tenancy Strategies in Keycloak
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1px', background: '#e2e8f0' }}>
+                      <div style={{ background: 'white', padding: '1rem' }}>
+                        <div style={{ fontWeight: 700, color: '#2563eb', fontSize: '0.9rem', marginBottom: '0.35rem' }}>
+                          Strategy 1: Realm-per-Tenant (Hard Isolation)
+                        </div>
+                        <p style={{ fontSize: '0.825rem', color: '#475569', margin: 0, lineHeight: 1.45 }}>
+                          • Each customer (e.g. <code>acme-corp</code>) gets a dedicated Realm.<br />
+                          • 100% separate user databases, custom branding, and custom Entra ID / SAML connectors.<br />
+                          • Perfect for B2B Enterprise SaaS.
+                        </p>
+                      </div>
+                      <div style={{ background: 'white', padding: '1rem' }}>
+                        <div style={{ fontWeight: 700, color: '#9333ea', fontSize: '0.9rem', marginBottom: '0.35rem' }}>
+                          Strategy 2: Group / Org Claims (Soft Isolation)
+                        </div>
+                        <p style={{ fontSize: '0.825rem', color: '#475569', margin: 0, lineHeight: 1.45 }}>
+                          • All tenants share one <code>corporate</code> realm.<br />
+                          • User tokens carry custom claim <code>tenant_id: "acme_001"</code>.<br />
+                          • APIs enforce row-level security based on JWT tenant claims.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step-by-Step UI Actions */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+                    <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#0f172a' }}>➕ How to Add a New Tenant</div>
+                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0.3rem 0 0', lineHeight: 1.4 }}>
+                        Click top-left dropdown → <strong>Create Realm</strong> → Enter name (<code>tenant-beta</code>) → Create clients & users.
+                      </p>
+                    </div>
+                    <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#0f172a' }}>📱 How to Add a New App</div>
+                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0.3rem 0 0', lineHeight: 1.4 }}>
+                        Go to <strong>Clients → Create client</strong> → Set Client ID (<code>corporate-mobile</code>) → Add redirect URIs → Enable PKCE.
+                      </p>
+                    </div>
+                    <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#0f172a' }}>👥 How to Provision Users</div>
+                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0.3rem 0 0', lineHeight: 1.4 }}>
+                        Go to <strong>Users → Add user</strong> → Set Credentials → Assign realm roles (<code>employee</code>, <code>manager</code>).
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
@@ -408,7 +474,7 @@ export const ExecutivePitchModal: React.FC = () => {
               }}
             >
               <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                📖 Guide: <code style={{ color: '#0f172a' }}>docs/keycloak-explained-like-im-5.md</code>
+                📖 Guides: <code style={{ color: '#0f172a' }}>docs/keycloak-admin-and-multi-tenancy-guide.md</code>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
