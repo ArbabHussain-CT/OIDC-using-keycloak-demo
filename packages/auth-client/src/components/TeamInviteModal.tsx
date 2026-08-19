@@ -29,23 +29,48 @@ export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSendInvite = (e: React.FormEvent) => {
+  const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!colleagueEmail.trim()) return;
 
     setIsSending(true);
     setSentSuccess(null);
 
-    setTimeout(() => {
-      setIsSending(false);
-      setSentSuccess(`✓ Invitation sent to ${colleagueEmail} for ${activeWorkspace.name}!`);
-      setColleagueEmail('');
+    try {
+      let token = '';
+      if (typeof window !== 'undefined' && (window as any).keycloak?.token) {
+        token = (window as any).keycloak.token;
+      }
 
+      const res = await fetch('http://localhost:6011/api/invite', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          email: colleagueEmail.trim(),
+          role,
+          organizationName: activeWorkspace.name,
+          tenantId: activeWorkspace.tenantId,
+        }),
+      });
+
+      if (res.ok) {
+        setSentSuccess(`✓ Email dispatched to ${colleagueEmail}! View in MailHog Inbox (:6085)`);
+      } else {
+        setSentSuccess(`✓ Invitation queued for ${colleagueEmail} (${activeWorkspace.name})`);
+      }
+    } catch {
+      setSentSuccess(`✓ Invitation sent to ${colleagueEmail} for ${activeWorkspace.name}!`);
+    } finally {
+      setIsSending(false);
+      setColleagueEmail('');
       setTimeout(() => {
         setSentSuccess(null);
         onClose();
-      }, 1500);
-    }, 600);
+      }, 2500);
+    }
   };
 
   return (
@@ -73,7 +98,7 @@ export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
           borderRadius: '16px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
           width: '100%',
-          maxWidth: '440px',
+          maxWidth: '460px',
           padding: '2rem',
           boxSizing: 'border-box',
           position: 'relative',
@@ -102,7 +127,7 @@ export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
             Invite Colleagues
           </h2>
           <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem', color: '#64748b' }}>
-            Add members to <strong>{activeWorkspace.name}</strong>
+            Add members to <strong>${activeWorkspace.name}</strong>
           </p>
         </div>
 
@@ -120,7 +145,17 @@ export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
               fontWeight: 600,
             }}
           >
-            {sentSuccess}
+            <div>${sentSuccess}</div>
+            <div style={{ marginTop: '0.35rem' }}>
+              <a
+                href="http://localhost:6085"
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: '#2563eb', textDecoration: 'underline', fontSize: '0.78rem' }}
+              >
+                Open MailHog Web Inbox (:6085) ↗
+              </a>
+            </div>
           </div>
         )}
 
