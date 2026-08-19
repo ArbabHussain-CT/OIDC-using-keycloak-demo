@@ -1,0 +1,37 @@
+# Corporate Multi-Product SSO Documentation
+
+Welcome to the technical integration documentation for the Keycloak Corporate Multi-Product Single Sign-On (SSO) reference architecture.
+
+---
+
+## 📚 Integration Guides
+
+- **[Frontend Integration Guide](frontend-integration-guide.md)**
+  Step-by-step instructions for integrating React and Angular Single Page Applications with Keycloak via `@corporate-sso/auth-client`, `keycloak-angular`, OIDC PKCE flows, protected routes, and centralized Single Logout (SLO).
+
+- **[Backend Integration Guide](backend-integration-guide.md)**
+  Step-by-step instructions for securing Node.js (Express) and .NET 8 (ASP.NET Core `Microsoft.AspNetCore.Authentication.JwtBearer`) APIs with stateless JWKS signature verification, role-based route guards (`requireRole` / `[Authorize]`), and zero-DB user mapping.
+
+- **[Brownfield Migration Playbook](migration-playbook.md)**
+  Comprehensive 4-phase rollout strategy for migrating legacy applications with local session cookies and password tables to centralized SSO without downtime or schema disruptions.
+
+---
+
+## 🏢 Reference Products & Ports
+
+| Product | Frontend URL / Stack | Backend API URL / Stack | Keycloak Client ID | Default Role |
+| :--- | :--- | :--- | :--- | :--- |
+| **Learning Management (LMS)** | `http://localhost:6001` (React) | `http://localhost:6011` (Node.js) | `corporate-lms` | `lms-user` / `lms-admin` |
+| **Ticket Management (TMS)** | `http://localhost:6002` (React) | `http://localhost:6012` (Node.js) | `corporate-tms` | `tms-user` / `tms-admin` |
+| **Enterprise Resource (ERP)** | `http://localhost:6003` (React) | `http://localhost:6013` (Node.js) | `corporate-erp` | `erp-user` / `erp-admin` |
+| **Keycloak IdP** | `http://localhost:6080` (Console) | `http://localhost:6080` (OIDC) | `corporate` realm | `employee` / `manager` |
+
+---
+
+## 📦 Shared Monorepo Packages & Framework Support
+
+- **`packages/auth-client`**: Lightweight React OIDC authentication provider and `useAuth` hook.
+- **`packages/auth-server`**: Express middleware for stateless JWT / JWKS token validation and role guards.
+- **`packages/shared-types`**: TypeScript interfaces and token payload definitions.
+- **.NET 8+**: Native `Microsoft.AspNetCore.Authentication.JwtBearer` integration.
+- **Angular 17+**: `keycloak-angular` + `keycloak-js` with HTTP interceptor and route guards.

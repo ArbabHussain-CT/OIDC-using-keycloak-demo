@@ -28,7 +28,7 @@
 
 
 * [x] 24. **Existing-application integration simulation** - demonstrate how an existing independent LMS, TMS, and ERP could add SSO with minimal changes
-* [ ] 25. **Integration documentation** - document the exact changes required to integrate Keycloak into an existing frontend and backend
+* [x] 25. **Integration documentation** - document the exact changes required to integrate Keycloak into an existing frontend and backend
 * [ ] 26. **Architecture documentation** - document the complete enterprise SSO architecture and request/token flows
 * [ ] 27. **End-to-end SSO demonstration** - verify LMS → TMS → ERP login, authorization, API access, session expiry, and logout
 * [ ] 28. **Pitch-ready demonstration** - prepare a clean demo flow showing the business and technical value of centralized SSO
@@ -46,3 +46,5 @@
 * [ ] 37. **Central identity administration** - demonstrate Keycloak administration of users, roles, groups, and sessions
 * [ ] 38. **Production deployment architecture** - demonstrate reverse proxy, HTTPS, domains, secure cookies, and production Keycloak configuration
 * [ ] 39. **Migration strategy** - document a phased migration strategy for integrating existing LMS, TMS, and ERP applications without rewriting them
+* [ ] 40. **.NET API integration** - demonstrate ASP.NET Core (.NET 8/9 C#) Web API validating Keycloak Bearer JWTs using native Microsoft.AspNetCore.Authentication.JwtBearer
+* [ ] 41. **Angular frontend integration** - demonstrate Angular Single Page Application with Keycloak SSO using keycloak-angular / OIDC PKCE

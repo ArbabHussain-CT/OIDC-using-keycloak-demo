@@ -582,9 +582,9 @@ tms-api
 ### Frontend
 
 ```text
-React
+React / Angular
 TypeScript
-Vite
+Vite / Angular CLI
 ```
 
 Each frontend is independently buildable and runnable.
@@ -592,9 +592,8 @@ Each frontend is independently buildable and runnable.
 ### Backend
 
 ```text
-Node.js
-TypeScript
-Fastify or Express
+Node.js (Express/Fastify) / .NET 8 (ASP.NET Core C#)
+TypeScript / C#
 ```
 
 Each product has its own API.

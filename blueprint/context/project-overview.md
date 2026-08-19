@@ -91,8 +91,8 @@ The MVP feature set in build-plan order. Headline features are **16. Cross-appli
 ## Tech stack
 
 - **Monorepo**: Turborepo, TypeScript, pnpm / npm
-- **Frontends**: React, Vite, TypeScript, `oidc-client-ts` / `@react-keycloak` / native OIDC helper
-- **Backends**: Node.js, Fastify / Express, TypeScript, `jose` for JWKS & JWT validation
+- **Frontends**: React, Angular, Vite, TypeScript, `oidc-client-ts` / `keycloak-angular` / `@corporate-sso/auth-client`
+- **Backends**: Node.js (Express / Fastify), .NET 8 (ASP.NET Core C#), `jose` & `Microsoft.AspNetCore.Authentication.JwtBearer` for JWKS & JWT validation
 - **Identity Provider**: Keycloak 24+ running on Docker (:6080)
 - **Database**: PostgreSQL 16 for Keycloak (:6043); SQLite / in-memory fixtures for product APIs
 - **Infrastructure**: Docker Compose (`docker-compose.yml`)
