@@ -34,6 +34,16 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 
 ---
 
+## 💼 Executive Pitch & Stakeholder Collateral
+
+- **[Executive Pitch & ROI Whitepaper](pitch/executive-pitch-deck.md)**
+  Strategic business value propositions, quantified ROI metrics (85%+ ticket reduction, 1-click offboarding), architectural throughput advantages, and SOC 2/ISO compliance benefits.
+
+- **[5-Minute Live Demo Presentation Script](pitch/live-demo-script.md)**
+  Timed presenter narration script, click-by-click cues, and stage directions for pitching centralized SSO to engineering leaders and executives.
+
+---
+
 ## 🏢 Reference Products & Ports
 
 | Product | Frontend URL / Stack | Backend API URL / Stack | Keycloak Client ID | Default Role |
