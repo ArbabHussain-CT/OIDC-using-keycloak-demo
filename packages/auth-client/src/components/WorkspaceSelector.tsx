@@ -1,9 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { WorkspaceInfo, DEFAULT_WORKSPACES } from '@corporate-sso/shared-types';
+import { RegistrationModal } from './RegistrationModal.js';
+import { TeamInviteModal } from './TeamInviteModal.js';
 
 export interface WorkspaceSelectorProps {
   currentWorkspaceId?: string;
   onWorkspaceChange?: (workspace: WorkspaceInfo) => void;
+}
+
+export function getAllWorkspaces(): WorkspaceInfo[] {
+  if (typeof window === 'undefined') return DEFAULT_WORKSPACES;
+  try {
+    const raw = localStorage.getItem('sso_custom_workspaces');
+    const custom: WorkspaceInfo[] = raw ? JSON.parse(raw) : [];
+    // Deduplicate by tenantId
+    const combined = [...DEFAULT_WORKSPACES];
+    custom.forEach((cw) => {
+      if (!combined.some((w) => w.tenantId === cw.tenantId)) {
+        combined.push(cw);
+      }
+    });
+    return combined;
+  } catch {
+    return DEFAULT_WORKSPACES;
+  }
 }
 
 export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
@@ -11,38 +31,44 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
   onWorkspaceChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>(getAllWorkspaces);
+
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceInfo>(() => {
     const savedTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') : null;
-    const initial = DEFAULT_WORKSPACES.find((w) => w.tenantId === (currentWorkspaceId || savedTenant));
-    return initial || DEFAULT_WORKSPACES[0];
+    const all = getAllWorkspaces();
+    const initial = all.find((w) => w.tenantId === (currentWorkspaceId || savedTenant));
+    return initial || all[0];
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const syncWorkspaces = () => {
+    const all = getAllWorkspaces();
+    setWorkspaces(all);
+    const savedTenant = localStorage.getItem('sso_active_tenant');
+    const match = all.find((w) => w.tenantId === savedTenant);
+    if (match) setActiveWorkspace(match);
+  };
+
   useEffect(() => {
     if (currentWorkspaceId) {
-      const match = DEFAULT_WORKSPACES.find((w) => w.tenantId === currentWorkspaceId);
+      const all = getAllWorkspaces();
+      const match = all.find((w) => w.tenantId === currentWorkspaceId);
       if (match) setActiveWorkspace(match);
     }
   }, [currentWorkspaceId]);
 
-  // Sync with global workspace change events across components
   useEffect(() => {
-    const handleStorageChange = () => {
-      const savedTenant = localStorage.getItem('sso_active_tenant');
-      const match = DEFAULT_WORKSPACES.find((w) => w.tenantId === savedTenant);
-      if (match) setActiveWorkspace(match);
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('sso:workspace-change', handleStorageChange);
+    window.addEventListener('storage', syncWorkspaces);
+    window.addEventListener('sso:workspace-change', syncWorkspaces);
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('sso:workspace-change', handleStorageChange);
+      window.removeEventListener('storage', syncWorkspaces);
+      window.removeEventListener('sso:workspace-change', syncWorkspaces);
     };
   }, []);
 
-  // Close on Escape or click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -75,8 +101,8 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
     }
   };
 
-  const b2bWorkspaces = DEFAULT_WORKSPACES.filter((w) => w.type === 'b2b');
-  const b2cWorkspaces = DEFAULT_WORKSPACES.filter((w) => w.type === 'b2c');
+  const b2bWorkspaces = workspaces.filter((w) => w.type === 'b2b');
+  const b2cWorkspaces = workspaces.filter((w) => w.type === 'b2c');
 
   return (
     <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
@@ -100,12 +126,6 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
           fontWeight: 600,
           color: '#0f172a',
           boxSizing: 'border-box',
-        }}
-        onMouseEnter={(e) => {
-          if (!isOpen) e.currentTarget.style.backgroundColor = '#f1f5f9';
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) e.currentTarget.style.backgroundColor = '#f8fafc';
         }}
       >
         <span style={{ fontSize: '1rem', lineHeight: 1 }}>{activeWorkspace.icon}</span>
@@ -142,7 +162,7 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
             backgroundColor: '#ffffff',
             borderRadius: '12px',
             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(226, 232, 240, 1)',
-            width: '310px',
+            width: '320px',
             padding: '0.85rem',
             boxSizing: 'border-box',
           }}
@@ -170,25 +190,18 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '0.55rem 0.65rem',
+                    padding: '0.5rem 0.65rem',
                     borderRadius: '8px',
                     border: isSelected ? '1.5px solid #2563eb' : '1px solid #f1f5f9',
                     backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
                     cursor: 'pointer',
                     marginBottom: '0.35rem',
                     textAlign: 'left',
-                    transition: 'all 0.15s ease',
                     boxSizing: 'border-box',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f8fafc';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#ffffff';
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '1.15rem' }}>{ws.icon}</span>
+                    <span style={{ fontSize: '1.1rem' }}>{ws.icon}</span>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#0f172a' }}>{ws.name}</div>
                       <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{ws.description}</div>
@@ -201,7 +214,7 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
           </div>
 
           {/* B2C Personal Accounts */}
-          <div>
+          <div style={{ marginBottom: '0.75rem' }}>
             <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem' }}>
               👤 B2C Personal Accounts
             </div>
@@ -217,24 +230,17 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '0.55rem 0.65rem',
+                    padding: '0.5rem 0.65rem',
                     borderRadius: '8px',
                     border: isSelected ? '1.5px solid #16a34a' : '1px solid #f1f5f9',
                     backgroundColor: isSelected ? '#f0fdf4' : '#ffffff',
                     cursor: 'pointer',
                     textAlign: 'left',
-                    transition: 'all 0.15s ease',
                     boxSizing: 'border-box',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f8fafc';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#ffffff';
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '1.15rem' }}>{ws.icon}</span>
+                    <span style={{ fontSize: '1.1rem' }}>{ws.icon}</span>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#0f172a' }}>{ws.name}</div>
                       <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{ws.description}</div>
@@ -245,8 +251,70 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
               );
             })}
           </div>
+
+          {/* Actions: Invite & Create */}
+          <div style={{ paddingTop: '0.5rem', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '0.4rem', flexDirection: 'column' }}>
+            {activeWorkspace.role === 'org_admin' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsInviteOpen(true);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '0.45rem',
+                  borderRadius: '6px',
+                  border: '1px solid #bfdbfe',
+                  background: '#eff6ff',
+                  color: '#1d4ed8',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                ✉️ + Invite Team Members
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setIsRegisterOpen(true);
+              }}
+              style={{
+                width: '100%',
+                padding: '0.45rem',
+                borderRadius: '6px',
+                border: '1px dashed #cbd5e1',
+                background: '#f8fafc',
+                color: '#334155',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              🚀 + Create New Workspace
+            </button>
+          </div>
         </div>
       )}
+
+      {/* Modals */}
+      <RegistrationModal
+        isOpen={isRegisterOpen}
+        onClose={() => {
+          setIsRegisterOpen(false);
+          syncWorkspaces();
+        }}
+      />
+
+      <TeamInviteModal
+        isOpen={isInviteOpen}
+        onClose={() => setIsInviteOpen(false)}
+        activeWorkspace={activeWorkspace}
+      />
     </div>
   );
 };

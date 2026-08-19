@@ -43,7 +43,7 @@ Build one step at a time, never the whole feature at once.
 
 - [x] **Step 1 - Custom Keycloak Corporate Theme (`infrastructure/keycloak/themes/`)** - Create `corporate-theme` with `theme.properties`, `login.ftl`, `register.ftl`, and `styles.css` matching corporate suite aesthetics. *Done when:* Theme files are created and FreeMarker templates compile/lint cleanly.
 - [x] **Step 2 - Keycloak Docker & Realm Configuration** - Configure volume mount in `docker-compose.yml` and realm export to set `loginTheme: "corporate-theme"`. *Done when:* Docker Compose configuration includes theme mounts.
-- [ ] **Step 3 - In-App Registration & Team Invitation Modals (`packages/auth-client`)** - Create `RegistrationModal.tsx`, `TeamInviteModal.tsx`, and export from `@corporate-sso/auth-client`. *Done when:* Modals render, allow creating B2B/B2C workspaces, and update `WorkspaceSelector`.
+- [x] **Step 3 - In-App Registration & Team Invitation Modals (`packages/auth-client`)** - Create `RegistrationModal.tsx`, `TeamInviteModal.tsx`, and export from `@corporate-sso/auth-client`. *Done when:* Modals render, allow creating B2B/B2C workspaces, and update `WorkspaceSelector`.
 - [ ] **Step 4 - Mount Registration & Invites in Frontends** - Update navbars across LMS, TMS, ERP, and Angular with "Register / Start Trial" and "+ Invite Team" actions. *Done when:* All 4 frontends link to the custom registration and invite flows.
 - [ ] **Step 5 - Automated Verification Suite (`scripts/test-registration-flow.ts`)** - Implement test script verifying theme structure, login/register FreeMarker templates, custom B2B/B2C fields, and workspace registry reactivity. *Done when:* `npm run test:registration`, `typecheck`, and `build` pass 100%.
 
