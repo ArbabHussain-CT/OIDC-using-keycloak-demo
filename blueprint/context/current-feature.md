@@ -47,7 +47,7 @@ Build one step at a time, never the whole feature at once.
 - [x] **Step 2 - Workspace Selector Component (`packages/auth-client`)** - Create `WorkspaceSelector.tsx` dropdown component with B2B/B2C persona toggle and export from `@corporate-sso/auth-client`. *Done when:* Component typechecks and renders interactive workspace menu.
 - [x] **Step 3 - Mount Workspace Selector in Frontends (LMS, TMS, ERP, Angular)** - Update navbars across LMS, TMS, ERP, and Angular to mount the workspace selector next to the user profile. *Done when:* All 4 frontends display the active workspace badge and switcher.
 - [x] **Step 4 - Backend Tenant Scoping Middleware (`packages/auth-server`)** - Implement `tenantContextMiddleware` in `@corporate-sso/auth-server` and verify multi-tenant row-level data scoping. *Done when:* Backend APIs enforce tenant-level isolation.
-- [ ] **Step 5 - Automated Verification Suite (`scripts/test-workspace-context.ts`)** - Implement test script verifying B2B/B2C workspace switching, tenant isolation, and navbar integrations. *Done when:* `npm run test:workspaces`, `typecheck`, and `build` pass 100%.
+- [x] **Step 5 - Automated Verification Suite (`scripts/test-workspace-context.ts`)** - Implement test script verifying B2B/B2C workspace switching, tenant isolation, and navbar integrations. *Done when:* `npm run test:workspaces`, `typecheck`, and `build` pass 100%.
 
 ## Files / areas
 
