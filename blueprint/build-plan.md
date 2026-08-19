@@ -46,5 +46,5 @@
 * [ ] 37. **Central identity administration** - demonstrate Keycloak administration of users, roles, groups, and sessions
 * [ ] 38. **Production deployment architecture** - demonstrate reverse proxy, HTTPS, domains, secure cookies, and production Keycloak configuration
 * [ ] 39. **Migration strategy** - document a phased migration strategy for integrating existing LMS, TMS, and ERP applications without rewriting them
-* [ ] 40. **.NET API integration** - demonstrate ASP.NET Core (.NET 8/9 C#) Web API validating Keycloak Bearer JWTs using native Microsoft.AspNetCore.Authentication.JwtBearer
+* [x] 40. **.NET API integration** - demonstrate ASP.NET Core (.NET 8/9 C#) Web API validating Keycloak Bearer JWTs using native Microsoft.AspNetCore.Authentication.JwtBearer
 * [ ] 41. **Angular frontend integration** - demonstrate Angular Single Page Application with Keycloak SSO using keycloak-angular / OIDC PKCE
