@@ -18,65 +18,60 @@ export class AppComponent {
       <header style="background: #ffffff; border-bottom: 1px solid #fed7aa; padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;">
         <div style="display: flex; align-items: center; gap: 0.75rem; position: relative;">
           <!-- 9-Dot App Switcher Trigger -->
-          <div style="position: relative;">
-            <button id="angularAppSwitcherBtn" type="button" title="Switch Corporate Suite Apps" style="background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 0.45rem 0.55rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="5" cy="5" r="1.5" fill="#475569" />
-                <circle cx="12" cy="5" r="1.5" fill="#475569" />
-                <circle cx="19" cy="5" r="1.5" fill="#475569" />
-                <circle cx="5" cy="12" r="1.5" fill="#475569" />
-                <circle cx="12" cy="12" r="1.5" fill="#475569" />
-                <circle cx="19" cy="12" r="1.5" fill="#475569" />
-                <circle cx="5" cy="19" r="1.5" fill="#475569" />
-                <circle cx="12" cy="19" r="1.5" fill="#475569" />
-                <circle cx="19" cy="19" r="1.5" fill="#475569" />
+          <div style="position: relative; display: inline-flex; align-items: center;">
+            <button id="angularAppSwitcherBtn" type="button" title="Switch Corporate Suite Apps (Waffle Menu)" style="background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 0.45rem 0.55rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="5" r="1.75" fill="#334155" />
+                <circle cx="12" cy="5" r="1.75" fill="#334155" />
+                <circle cx="19" cy="5" r="1.75" fill="#334155" />
+                <circle cx="5" cy="12" r="1.75" fill="#334155" />
+                <circle cx="12" cy="12" r="1.75" fill="#334155" />
+                <circle cx="19" cy="12" r="1.75" fill="#334155" />
+                <circle cx="5" cy="19" r="1.75" fill="#334155" />
+                <circle cx="12" cy="19" r="1.75" fill="#334155" />
+                <circle cx="19" cy="19" r="1.75" fill="#334155" />
               </svg>
             </button>
 
             <!-- Dropdown Popover -->
-            <div id="angularAppSwitcherPopover" style="display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 9999; background-color: #ffffff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(226, 232, 240, 0.9); width: 340px; padding: 1rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 1px solid #f1f5f9;">
+            <div id="angularAppSwitcherPopover" style="display: none; position: absolute; top: calc(100% + 10px); left: 0; z-index: 9999; background-color: #ffffff; border-radius: 14px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(226, 232, 240, 1); width: 360px; max-width: 90vw; padding: 1rem; box-sizing: border-box;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid #f1f5f9;">
                 <div>
-                  <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">Corporate Suite</div>
-                  <div style="font-size: 0.75rem; color: #64748b;">Cross-App Seamless SSO</div>
+                  <div style="font-weight: 800; font-size: 0.925rem; color: #0f172a;">Corporate Suite Apps</div>
+                  <div style="font-size: 0.75rem; color: #64748b;">Switch products with 1-click SSO</div>
                 </div>
                 ${
                   isAuthenticated
-                    ? '<span style="font-size: 0.72rem; font-weight: 700; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.15rem 0.5rem; borderRadius: 12px;">● SSO Active</span>'
-                    : '<span style="font-size: 0.72rem; font-weight: 600; color: #94a3b8; background: #f8fafc; padding: 0.15rem 0.5rem; borderRadius: 12px;">○ Not Signed In</span>'
+                    ? '<span style="font-size: 0.72rem; font-weight: 700; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.2rem 0.55rem; border-radius: 12px;">● Active SSO</span>'
+                    : '<span style="font-size: 0.72rem; font-weight: 600; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.2rem 0.55rem; border-radius: 12px;">○ Not Signed In</span>'
                 }
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
-                <a href="http://localhost:6001" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>📚</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6001</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">Corporate LMS</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">Courses & Learning</div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem;">
+                <a href="http://localhost:6001" style="display: flex; flex-direction: column; padding: 0.7rem 0.75rem; border-radius: 10px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0; box-sizing: border-box; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;"><span style="font-size: 1.35rem;">📚</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6001</span></div>
+                  <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Corporate LMS</div>
+                  <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Courses & Learning</div>
                 </a>
-                <a href="http://localhost:6002" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>🎯</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6002</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">Corporate TMS</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">Training & Plans</div>
+                <a href="http://localhost:6002" style="display: flex; flex-direction: column; padding: 0.7rem 0.75rem; border-radius: 10px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0; box-sizing: border-box; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;"><span style="font-size: 1.35rem;">🎯</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6002</span></div>
+                  <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Corporate TMS</div>
+                  <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Training & Sessions</div>
                 </a>
-                <a href="http://localhost:6003" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>💼</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6003</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">Corporate ERP</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">Finance & Resource</div>
+                <a href="http://localhost:6003" style="display: flex; flex-direction: column; padding: 0.7rem 0.75rem; border-radius: 10px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0; box-sizing: border-box; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;"><span style="font-size: 1.35rem;">💼</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6003</span></div>
+                  <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Corporate ERP</div>
+                  <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Planning & Finance</div>
                 </a>
-                <a href="http://localhost:6004" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #fff7ed; border: 1.5px solid #ea580c;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>🅰️</span><span style="font-size: 0.65rem; font-weight: 800; color: #ea580c;">ACTIVE</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">Angular Portal</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">Standalone SPA</div>
+                <a href="http://localhost:6004" style="display: flex; flex-direction: column; padding: 0.7rem 0.75rem; border-radius: 10px; text-decoration: none; background: #fff7ed; border: 2px solid #ea580c; box-sizing: border-box; min-width: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;"><span style="font-size: 1.35rem;">🅰️</span><span style="font-size: 0.65rem; font-weight: 800; color: #ea580c; background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px;">CURRENT</span></div>
+                  <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Angular Portal</div>
+                  <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Standalone SPA</div>
                 </a>
-                <a href="http://localhost:6014/api/reports/public-summary" target="_blank" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>⚡</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6014</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">.NET API</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">C# Web API</div>
-                </a>
-                <a href="http://localhost:6080" target="_blank" style="display: flex; flex-direction: column; padding: 0.65rem 0.75rem; border-radius: 8px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span>🏰</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6080</span></div>
-                  <div style="font-weight: 700; font-size: 0.825rem; color: #0f172a;">Keycloak IdP</div>
-                  <div style="font-size: 0.7rem; color: #64748b;">Admin Console</div>
+                <a href="http://localhost:6080" target="_blank" style="display: flex; flex-direction: column; padding: 0.7rem 0.75rem; border-radius: 10px; text-decoration: none; background: #ffffff; border: 1px solid #e2e8f0; box-sizing: border-box; min-width: 0; grid-column: span 2;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;"><span style="font-size: 1.35rem;">🏰</span><span style="font-size: 0.65rem; font-family: monospace; color: #94a3b8;">:6080</span></div>
+                  <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Keycloak IdP Admin Console</div>
+                  <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Central Identity, Realms & Sessions ↗</div>
                 </a>
               </div>
             </div>
@@ -90,20 +85,14 @@ export class AppComponent {
         </div>
 
         <nav style="display: flex; gap: 0.75rem; align-items: center; font-size: 0.875rem;">
-          <a href="http://localhost:6001" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem; border-radius: 6px;">
-            LMS (:6001) ${isAuthenticated ? '<span style="color: #16a34a;">●</span>' : ''}
+          <a href="#dashboard" style="color: #ea580c; text-decoration: none; font-weight: 700; background: #fff7ed; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid #ffedd5;">
+            Angular Dashboard
           </a>
-          <a href="http://localhost:6002" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem; border-radius: 6px;">
-            TMS (:6002) ${isAuthenticated ? '<span style="color: #16a34a;">●</span>' : ''}
+          <a href="#tokens" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem;">
+            Token Inspector
           </a>
-          <a href="http://localhost:6003" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem; border-radius: 6px;">
-            ERP (:6003) ${isAuthenticated ? '<span style="color: #16a34a;">●</span>' : ''}
-          </a>
-          <a href="http://localhost:6004" style="color: #ea580c; text-decoration: none; font-weight: 700; background: #fff7ed; padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid #ffedd5;">
-            Angular (:6004)
-          </a>
-          <a href="http://localhost:6080" target="_blank" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem;">
-            Keycloak IdP ↗
+          <a href="#sso-status" style="color: #64748b; text-decoration: none; font-weight: 500; padding: 0.35rem 0.6rem;">
+            SSO Session
           </a>
         </nav>
 

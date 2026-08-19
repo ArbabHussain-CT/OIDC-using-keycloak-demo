@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 export interface AppSwitcherProps {
-  currentApp?: 'lms' | 'tms' | 'erp' | 'angular' | 'dotnet' | 'keycloak';
+  currentApp?: 'lms' | 'tms' | 'erp' | 'angular' | 'keycloak';
   isAuthenticated?: boolean;
 }
 
 export interface SuiteProduct {
-  id: 'lms' | 'tms' | 'erp' | 'angular' | 'dotnet' | 'keycloak';
+  id: 'lms' | 'tms' | 'erp' | 'angular' | 'keycloak';
   name: string;
   shortName: string;
   tagline: string;
@@ -14,7 +14,6 @@ export interface SuiteProduct {
   url: string;
   icon: string;
   accentColor: string;
-  badge?: string;
   isExternal?: boolean;
 }
 
@@ -23,7 +22,7 @@ export const SUITE_PRODUCTS: SuiteProduct[] = [
     id: 'lms',
     name: 'Corporate LMS',
     shortName: 'LMS',
-    tagline: 'Learning Management & Courses',
+    tagline: 'Courses & Learning',
     port: 6001,
     url: 'http://localhost:6001',
     icon: '📚',
@@ -33,7 +32,7 @@ export const SUITE_PRODUCTS: SuiteProduct[] = [
     id: 'tms',
     name: 'Corporate TMS',
     shortName: 'TMS',
-    tagline: 'Training & Session Scheduling',
+    tagline: 'Training & Sessions',
     port: 6002,
     url: 'http://localhost:6002',
     icon: '🎯',
@@ -43,7 +42,7 @@ export const SUITE_PRODUCTS: SuiteProduct[] = [
     id: 'erp',
     name: 'Corporate ERP',
     shortName: 'ERP',
-    tagline: 'Resource Planning & Finance',
+    tagline: 'Planning & Finance',
     port: 6003,
     url: 'http://localhost:6003',
     icon: '💼',
@@ -53,28 +52,17 @@ export const SUITE_PRODUCTS: SuiteProduct[] = [
     id: 'angular',
     name: 'Angular Portal',
     shortName: 'Angular',
-    tagline: 'Standalone Enterprise SPA',
+    tagline: 'Standalone SPA',
     port: 6004,
     url: 'http://localhost:6004',
     icon: '🅰️',
     accentColor: '#ea580c',
   },
   {
-    id: 'dotnet',
-    name: '.NET Reports API',
-    shortName: '.NET 8',
-    tagline: 'C# ASP.NET Core Web API',
-    port: 6014,
-    url: 'http://localhost:6014/api/reports/public-summary',
-    icon: '⚡',
-    accentColor: '#7c3aed',
-    isExternal: true,
-  },
-  {
     id: 'keycloak',
     name: 'Keycloak IdP',
     shortName: 'Keycloak',
-    tagline: 'Central Identity & Admin Console',
+    tagline: 'Identity & Console',
     port: 6080,
     url: 'http://localhost:6080',
     icon: '🏰',
@@ -109,15 +97,15 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', display: 'inline-block' }}>
+    <div ref={containerRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
       {/* 9-Dot Waffle Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="App Switcher"
-        title="Switch Corporate Suite Apps"
+        title="Switch Corporate Suite Apps (Waffle Menu)"
         style={{
-          background: isOpen ? '#f1f5f9' : 'transparent',
+          background: isOpen ? '#e2e8f0' : 'transparent',
           border: '1px solid',
           borderColor: isOpen ? '#cbd5e1' : 'transparent',
           borderRadius: '8px',
@@ -127,26 +115,26 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
           justifyContent: 'center',
           cursor: 'pointer',
           transition: 'all 0.15s ease',
-          gap: '0.35rem',
+          boxSizing: 'border-box',
         }}
         onMouseEnter={(e) => {
-          if (!isOpen) e.currentTarget.style.backgroundColor = '#f8fafc';
+          if (!isOpen) e.currentTarget.style.backgroundColor = '#f1f5f9';
         }}
         onMouseLeave={(e) => {
           if (!isOpen) e.currentTarget.style.backgroundColor = 'transparent';
         }}
       >
         {/* 3x3 Grid SVG Icon */}
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="5" cy="5" r="1.5" fill="#475569" />
-          <circle cx="12" cy="5" r="1.5" fill="#475569" />
-          <circle cx="19" cy="5" r="1.5" fill="#475569" />
-          <circle cx="5" cy="12" r="1.5" fill="#475569" />
-          <circle cx="12" cy="12" r="1.5" fill="#475569" />
-          <circle cx="19" cy="12" r="1.5" fill="#475569" />
-          <circle cx="5" cy="19" r="1.5" fill="#475569" />
-          <circle cx="12" cy="19" r="1.5" fill="#475569" />
-          <circle cx="19" cy="19" r="1.5" fill="#475569" />
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="5" cy="5" r="1.75" fill="#334155" />
+          <circle cx="12" cy="5" r="1.75" fill="#334155" />
+          <circle cx="19" cy="5" r="1.75" fill="#334155" />
+          <circle cx="5" cy="12" r="1.75" fill="#334155" />
+          <circle cx="12" cy="12" r="1.75" fill="#334155" />
+          <circle cx="19" cy="12" r="1.75" fill="#334155" />
+          <circle cx="5" cy="19" r="1.75" fill="#334155" />
+          <circle cx="12" cy="19" r="1.75" fill="#334155" />
+          <circle cx="19" cy="19" r="1.75" fill="#334155" />
         </svg>
       </button>
 
@@ -155,36 +143,37 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
         <div
           style={{
             position: 'absolute',
-            top: 'calc(100% + 8px)',
+            top: 'calc(100% + 10px)',
             left: 0,
             zIndex: 9999,
             backgroundColor: '#ffffff',
-            borderRadius: '12px',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(226, 232, 240, 0.9)',
-            width: '340px',
+            borderRadius: '14px',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(226, 232, 240, 1)',
+            width: '360px',
+            maxWidth: '90vw',
             padding: '1rem',
-            animation: 'fadeIn 0.15s ease-out',
+            boxSizing: 'border-box',
           }}
         >
           {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', paddingBottom: '0.5rem', borderBottom: '1px solid #f1f5f9' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', paddingBottom: '0.65rem', borderBottom: '1px solid #f1f5f9' }}>
             <div>
-              <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0f172a' }}>Corporate Suite</div>
-              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Cross-App Seamless SSO</div>
+              <div style={{ fontWeight: 800, fontSize: '0.925rem', color: '#0f172a' }}>Corporate Suite Apps</div>
+              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Switch products with 1-click SSO</div>
             </div>
             {isAuthenticated ? (
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#16a34a', background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '0.15rem 0.5rem', borderRadius: '12px' }}>
-                ● SSO Active
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#15803d', background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '0.2rem 0.55rem', borderRadius: '12px' }}>
+                ● Active SSO
               </span>
             ) : (
-              <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8', background: '#f8fafc', padding: '0.15rem 0.5rem', borderRadius: '12px' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '0.2rem 0.55rem', borderRadius: '12px' }}>
                 ○ Not Signed In
               </span>
             )}
           </div>
 
           {/* Product Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
             {SUITE_PRODUCTS.map((prod) => {
               const isCurrent = prod.id === currentApp;
               return (
@@ -196,12 +185,14 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '0.65rem 0.75rem',
-                    borderRadius: '8px',
+                    padding: '0.7rem 0.75rem',
+                    borderRadius: '10px',
                     textDecoration: 'none',
                     backgroundColor: isCurrent ? '#f8fafc' : '#ffffff',
-                    border: isCurrent ? `1.5px solid ${prod.accentColor}` : '1px solid #e2e8f0',
+                    border: isCurrent ? `2px solid ${prod.accentColor}` : '1px solid #e2e8f0',
                     transition: 'all 0.15s ease',
+                    boxSizing: 'border-box',
+                    minWidth: 0,
                     position: 'relative',
                   }}
                   onMouseEnter={(e) => {
@@ -217,11 +208,11 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
                     }
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                    <span style={{ fontSize: '1.25rem' }}>{prod.icon}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                    <span style={{ fontSize: '1.35rem', lineHeight: 1 }}>{prod.icon}</span>
                     {isCurrent ? (
-                      <span style={{ fontSize: '0.65rem', fontWeight: 800, color: prod.accentColor, background: '#f1f5f9', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>
-                        ACTIVE
+                      <span style={{ fontSize: '0.65rem', fontWeight: 800, color: prod.accentColor, background: '#f1f5f9', padding: '0.15rem 0.4rem', borderRadius: '4px', letterSpacing: '0.02em' }}>
+                        CURRENT
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.65rem', fontFamily: 'monospace', color: '#94a3b8' }}>
@@ -229,10 +220,10 @@ export const AppSwitcher: React.FC<AppSwitcherProps> = ({ currentApp, isAuthenti
                       </span>
                     )}
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: '0.825rem', color: '#0f172a', lineHeight: 1.2 }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#0f172a', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {prod.name}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.2rem', lineHeight: 1.3, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.2rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {prod.tagline}
                   </div>
                 </a>
