@@ -3,6 +3,7 @@ import { requireRole } from '../auth/middleware.js';
 
 export interface Ticket {
   id: string;
+  tenantId: string;
   title: string;
   category: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -15,58 +16,94 @@ export interface Ticket {
 }
 
 const initialTickets: Ticket[] = [
+  // Acme Corporation Tickets
   {
     id: 'tms-t1',
-    title: 'VPN Gateway Latency & DNS Resolution',
+    tenantId: 'org_acme_101',
+    title: 'Acme Enterprise VPN Gateway Latency & DNS',
     category: 'Network',
     priority: 'HIGH',
     status: 'IN_PROGRESS',
     requester: 'alice',
     requesterId: 'alice-sub-id',
-    assignedTo: 'NetOps Team',
+    assignedTo: 'Acme NetOps Team',
     createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
   },
   {
     id: 'tms-t2',
-    title: 'Keycloak SSO Token Expiration Sync',
+    tenantId: 'org_acme_101',
+    title: 'Acme SSO Multi-Tenant Token Expiration Sync',
     category: 'Security',
     priority: 'URGENT',
     status: 'OPEN',
-    requester: 'bob',
-    requesterId: 'bob-sub-id',
+    requester: 'alice',
+    requesterId: 'alice-sub-id',
     assignedTo: 'Security Team',
     createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
   },
+
+  // Beta Dynamics LLC Tickets
   {
     id: 'tms-t3',
-    title: 'Developer Workstation Linux Provisioning',
-    category: 'Hardware',
+    tenantId: 'org_beta_202',
+    title: 'Beta Dynamics AWS VPC Peering & Firewall',
+    category: 'Cloud',
+    priority: 'HIGH',
+    status: 'OPEN',
+    requester: 'bob',
+    requesterId: 'bob-sub-id',
+    assignedTo: 'Beta Cloud Team',
+    createdAt: new Date(Date.now() - 3600000 * 12).toISOString(),
+  },
+  {
+    id: 'tms-t4',
+    tenantId: 'org_beta_202',
+    title: 'Beta Client Portal SSL Certificate Rotation',
+    category: 'Security',
     priority: 'MEDIUM',
     status: 'RESOLVED',
-    requester: 'charlie',
-    requesterId: 'charlie-sub-id',
+    requester: 'bob',
+    requesterId: 'bob-sub-id',
     assignedTo: 'IT Helpdesk',
     createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
+  },
+
+  // Personal Workspace Tickets
+  {
+    id: 'tms-t5',
+    tenantId: 'personal_alice_999',
+    title: 'Personal Workspace Domain DNS Setup',
+    category: 'Personal DNS',
+    priority: 'LOW',
+    status: 'RESOLVED',
+    requester: 'alice',
+    requesterId: 'alice-sub-id',
+    assignedTo: 'Self',
+    createdAt: new Date(Date.now() - 3600000 * 48).toISOString(),
   },
 ];
 
 export const tickets: Ticket[] = [...initialTickets];
 
-
 const router = Router();
 
-// GET /api/tickets - Authenticated ticket list
+// GET /api/tickets - Authenticated ticket list scoped by X-Tenant-ID
 router.get('/', (req: Request, res: Response) => {
+  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
+  const tenantTickets = tickets.filter((t) => t.tenantId === tenantId);
+
   res.json({
-    count: tickets.length,
+    tenantId,
+    count: tenantTickets.length,
     requestedBy: req.user?.username,
-    tickets,
+    tickets: tenantTickets,
   });
 });
 
-// POST /api/tickets - Create ticket (Any authenticated corporate user)
+// POST /api/tickets - Create ticket
 router.post('/', (req: Request, res: Response) => {
   const { title, category = 'General Support', priority = 'MEDIUM' } = req.body;
+  const tenantId = (req.headers['x-tenant-id'] as string) || 'org_acme_101';
 
   if (!title || typeof title !== 'string' || !title.trim()) {
     res.status(400).json({
@@ -81,6 +118,7 @@ router.post('/', (req: Request, res: Response) => {
 
   const newTicket: Ticket = {
     id: `tms-t-${Date.now()}`,
+    tenantId,
     title: title.trim(),
     category: String(category).trim(),
     priority: sanitizedPriority as 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT',
