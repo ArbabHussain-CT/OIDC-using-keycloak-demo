@@ -34,7 +34,7 @@
 ## Build steps
 
 - [x] **Step 1 - Backend Multi-Tenant Data Isolation (`lms-api`, `tms-api`, `erp-api`)** - Implement tenant-scoped database mock repositories in LMS, TMS, and ERP APIs that filter by `X-Tenant-ID`. *Done when:* APIs return different datasets for `org_acme_101`, `org_beta_202`, and `personal_alice_999`.
-- [ ] **Step 2 - Dynamic Frontend Dashboard Tenant Binding** - Update `Dashboard.tsx` in `apps/lms-web`, `apps/tms-web`, `apps/erp-web`, and `apps/angular-web` to react to `sso:workspace-change` events and render tenant-specific records in real-time. *Done when:* Switching workspaces in the header instantly refreshes all metrics, tables, and records.
+- [x] **Step 2 - Dynamic Frontend Dashboard Tenant Binding** - Update `Dashboard.tsx` in `apps/lms-web`, `apps/tms-web`, `apps/erp-web`, and `apps/angular-web` to react to `sso:workspace-change` events and render tenant-specific records in real-time. *Done when:* Switching workspaces in the header instantly refreshes all metrics, tables, and records.
 - [ ] **Step 3 - Verify and Test Suite** - Implement `scripts/test-tenant-data-scoping.ts` verifying that switching tenant IDs changes the returned data across all 4 products. *Done when:* `npm run test:scoping`, `typecheck`, and `build` pass 100%.
 
 ## Files / areas

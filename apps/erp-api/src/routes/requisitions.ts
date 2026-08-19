@@ -60,6 +60,7 @@ export const requisitions: Requisition[] = [
   {
     id: 'erp-req-4',
     tenantId: 'personal_alice_999',
+    poNumber: 'PO-9201',
     title: 'Solo Workspace Mechanical Keyboard & 4K Monitor',
     department: 'Freelance IT',
     amount: 650.00,
