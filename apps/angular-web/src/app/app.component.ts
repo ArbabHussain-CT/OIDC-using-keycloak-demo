@@ -140,9 +140,14 @@ export class AppComponent {
                 Sign Out (SLO)
               </button>`
               : `
-              <button id="headerLoginBtn" style="background: #ea580c; color: white; border: none; padding: 0.45rem 1.1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
-                Sign In with Corporate SSO
-              </button>`
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <a href="http://localhost:6080/realms/corporate/protocol/openid-connect/registrations?client_id=corporate-lms&response_type=code&scope=openid&redirect_uri=http://localhost:6004" style="background: #ffffff; color: #ea580c; border: 1px solid #fed7aa; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; text-decoration: none;">
+                  ✨ Register / Free Trial
+                </a>
+                <button id="headerLoginBtn" style="background: #ea580c; color: white; border: none; padding: 0.45rem 1.1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
+                  Sign In with Corporate SSO
+                </button>
+              </div>`
           }
         </div>
       </header>

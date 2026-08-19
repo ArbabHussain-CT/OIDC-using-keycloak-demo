@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { UserProfile } from './UserProfile';
 import { ExecutivePitchModal } from './ExecutivePitchModal';
-import { AppSwitcher, WorkspaceSelector } from '@corporate-sso/auth-client';
+import { AppSwitcher, WorkspaceSelector, RegistrationModal } from '@corporate-sso/auth-client';
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, isLoading, login, logout } = useAuth();
+  const [isRegModalOpen, setIsRegModalOpen] = useState(false);
 
   return (
     <header className="corporate-navbar">
@@ -36,7 +37,7 @@ export const Navbar: React.FC = () => {
         <div className="navbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
           <ExecutivePitchModal />
           {isLoading ? (
-             <div className="auth-loading-pill">Connecting SSO...</div>
+            <div className="auth-loading-pill">Connecting SSO...</div>
           ) : isAuthenticated ? (
             <div className="auth-user-bar" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <WorkspaceSelector />
@@ -46,12 +47,27 @@ export const Navbar: React.FC = () => {
               </button>
             </div>
           ) : (
-            <button onClick={() => login()} className="btn btn-primary">
-              Sign In with Corporate SSO
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <button
+                type="button"
+                onClick={() => setIsRegModalOpen(true)}
+                className="btn btn-outline"
+                style={{ fontSize: '0.85rem', fontWeight: 600, padding: '0.45rem 0.85rem' }}
+              >
+                ✨ Register / Free Trial
+              </button>
+              <button onClick={() => login()} className="btn btn-primary">
+                Sign In with Corporate SSO
+              </button>
+            </div>
           )}
         </div>
       </div>
+
+      <RegistrationModal
+        isOpen={isRegModalOpen}
+        onClose={() => setIsRegModalOpen(false)}
+      />
     </header>
   );
 };
