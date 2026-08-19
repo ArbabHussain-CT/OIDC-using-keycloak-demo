@@ -1,11 +1,13 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import type { AuthenticatedUser } from '@corporate-sso/shared-types';
+import { AuthenticatedUser, WorkspaceInfo, DEFAULT_WORKSPACES } from '@corporate-sso/shared-types';
 import { createTokenVerifier, TokenVerifier, TokenVerifierConfig } from './verifier.js';
 
 declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
+      tenantId?: string;
+      workspace?: WorkspaceInfo;
     }
   }
 }
@@ -39,6 +41,29 @@ export function createAuthMiddleware(verifierOrConfig: TokenVerifier | TokenVeri
         message: errorMessage,
       });
     }
+  };
+}
+
+export function createTenantMiddleware(defaultTenantId = 'org_acme_101'): RequestHandler {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const headerTenant = req.headers['x-tenant-id'] as string;
+    const queryTenant = req.query.tenant_id as string;
+    const userTenant = req.user?.tenantId;
+    const resolvedTenant = headerTenant || queryTenant || userTenant || defaultTenantId;
+
+    req.tenantId = resolvedTenant;
+    req.workspace = DEFAULT_WORKSPACES.find((w) => w.tenantId === resolvedTenant) || {
+      id: resolvedTenant,
+      tenantId: resolvedTenant,
+      name: resolvedTenant.startsWith('org_') ? 'B2B Client Organization' : 'Personal Workspace',
+      type: resolvedTenant.startsWith('org_') ? 'b2b' : 'b2c',
+      role: 'member',
+      description: 'Dynamic Tenant Workspace',
+      icon: resolvedTenant.startsWith('org_') ? '🏢' : '👤',
+      activeApps: ['lms', 'tms', 'erp', 'angular'],
+    };
+
+    next();
   };
 }
 
