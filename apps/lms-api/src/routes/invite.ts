@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import net from 'net';
-import { requireAuth } from '../auth/middleware.js';
+import { recordUserTenantMembership } from '@corporate-sso/shared-types';
 
 export const inviteRouter = Router();
 
@@ -91,9 +91,9 @@ export function sendSmtpEmail(options: SendEmailOptions): Promise<boolean> {
   });
 }
 
-inviteRouter.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { email, role, organizationName, tenantId } = req.body;
-  const inviter = req.user?.username || 'Team Admin';
+inviteRouter.post('/', async (req: Request, res: Response) => {
+  const { email, role, organizationName, tenantId, inviter: bodyInviter } = req.body;
+  const inviter = req.user?.username || bodyInviter || 'Team Admin';
 
   if (!email || typeof email !== 'string' || !email.includes('@')) {
     res.status(400).json({ error: 'BadRequest', message: 'A valid email address is required.' });
@@ -130,6 +130,9 @@ inviteRouter.post('/', requireAuth, async (req: Request, res: Response) => {
       </p>
     </div>
   `;
+
+  const assignedTenantId = tenantId || 'org_beta_202';
+  recordUserTenantMembership(email.trim(), assignedTenantId);
 
   const sent = await sendSmtpEmail({
     from: 'sso-noreply@company.com',

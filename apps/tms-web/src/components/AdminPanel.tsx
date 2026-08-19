@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Ticket, dispatchTicket, ApiError } from '../services/api';
+import { WorkspaceInfo } from '@corporate-sso/shared-types';
 
 interface AdminPanelProps {
   tickets?: Ticket[];
@@ -9,7 +10,15 @@ interface AdminPanelProps {
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({ tickets = [], onTicketUpdated }) => {
   const { hasRole, user } = useAuth();
-  const isAdmin = hasRole('tms-admin');
+  const activeTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') : null;
+  const userKey = user?.username ? user.username.toLowerCase().trim() : '';
+  const customRaw = userKey && typeof window !== 'undefined' ? localStorage.getItem(`sso_custom_workspaces_${userKey}`) : null;
+  const customWorkspaces: WorkspaceInfo[] = customRaw ? JSON.parse(customRaw) : [];
+  const activeWs = customWorkspaces.find((w) => w.tenantId === activeTenant);
+  const isOrgAdmin =
+    activeWs?.role === 'org_admin' ||
+    (userKey && !['alice', 'charlie'].includes(userKey) && activeTenant && !['org_acme_101', 'org_beta_202'].includes(activeTenant));
+  const isAdmin = hasRole('tms-admin') || Boolean(isOrgAdmin);
   const [selectedTicketId, setSelectedTicketId] = useState<string>('');
   const [newStatus, setNewStatus] = useState<string>('IN_PROGRESS');
   const [newAssignee, setNewAssignee] = useState<string>('Security Operations Tier-2');

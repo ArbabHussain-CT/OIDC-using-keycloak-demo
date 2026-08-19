@@ -93,22 +93,65 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const syncWorkspaces = () => {
+  const syncWorkspaces = (shouldBroadcast = false) => {
     const all = getUserWorkspaces(currentUser);
     setWorkspaces(all);
-    const savedTenant = localStorage.getItem('sso_active_tenant');
+    const savedTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') : null;
     const match = all.find((w) => w.tenantId === savedTenant);
     if (match) {
       setActiveWorkspace(match);
     } else if (all.length > 0) {
       setActiveWorkspace(all[0]);
-      localStorage.setItem('sso_active_tenant', all[0].tenantId);
-      window.dispatchEvent(new CustomEvent('sso:workspace-change', { detail: all[0] }));
+      if (savedTenant !== all[0].tenantId) {
+        localStorage.setItem('sso_active_tenant', all[0].tenantId);
+        if (shouldBroadcast) {
+          window.dispatchEvent(new CustomEvent('sso:workspace-change', { detail: all[0] }));
+        }
+      }
     }
   };
 
   useEffect(() => {
-    syncWorkspaces();
+    // Process invitation link if landed via ?invited_org=...
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const invitedOrg = params.get('invited_org');
+      if (invitedOrg) {
+        const userKey = (currentUser || '').toLowerCase().trim();
+        const storageKey = userKey ? `sso_custom_workspaces_${userKey}` : 'sso_custom_workspaces';
+
+        const targetWs = DEFAULT_WORKSPACES.find((w) => w.tenantId === invitedOrg) || {
+          id: invitedOrg,
+          tenantId: invitedOrg,
+          name: invitedOrg === 'org_beta_202' ? 'Beta Dynamics LLC' : invitedOrg === 'org_acme_101' ? 'Acme Corporation' : 'Invited Organization',
+          type: 'b2b',
+          role: 'member',
+          description: 'Accepted Team Invitation Workspace',
+          icon: invitedOrg === 'org_beta_202' ? '🏭' : '🏢',
+          activeApps: ['lms', 'tms', 'erp', 'angular'],
+        };
+
+        try {
+          const raw = localStorage.getItem(storageKey);
+          const custom: WorkspaceInfo[] = raw ? JSON.parse(raw) : [];
+          if (!custom.some((w) => w.tenantId === invitedOrg)) {
+            custom.push(targetWs);
+            localStorage.setItem(storageKey, JSON.stringify(custom));
+          }
+        } catch {
+          // ignore
+        }
+
+        // Auto-switch to invited tenant
+        localStorage.setItem('sso_active_tenant', invitedOrg);
+        window.dispatchEvent(new CustomEvent('sso:workspace-change', { detail: targetWs }));
+
+        // Clean query param
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+    syncWorkspaces(false);
   }, [currentUser]);
 
   useEffect(() => {
@@ -118,15 +161,6 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
       if (match) setActiveWorkspace(match);
     }
   }, [currentWorkspaceId, currentUser]);
-
-  useEffect(() => {
-    window.addEventListener('storage', syncWorkspaces);
-    window.addEventListener('sso:workspace-change', syncWorkspaces);
-    return () => {
-      window.removeEventListener('storage', syncWorkspaces);
-      window.removeEventListener('sso:workspace-change', syncWorkspaces);
-    };
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -372,6 +406,7 @@ export const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({
 
       <TeamInviteModal
         isOpen={isInviteOpen}
+        currentUser={currentUser}
         onClose={() => setIsInviteOpen(false)}
         activeWorkspace={activeWorkspace}
       />

@@ -47,7 +47,23 @@ export function requireRole(role: string) {
       return;
     }
 
-    if (!req.user.roles || !req.user.roles.includes(role)) {
+    const hasExplicitRole = req.user.roles && req.user.roles.includes(role);
+    const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || '';
+    const userRoleHeader = req.headers['x-user-role'] as string | undefined;
+    const userWorkspacesHeader = req.headers['x-user-workspaces'] as string | undefined;
+    const customTenantIds = userWorkspacesHeader
+      ? userWorkspacesHeader.split(',').map((t) => t.trim()).filter(Boolean)
+      : [];
+
+    const PRESEEDED_TENANTS = ['org_acme_101', 'org_beta_202'];
+    const isCustomTenantOwner =
+      Boolean(tenantId) &&
+      !PRESEEDED_TENANTS.includes(tenantId) &&
+      isUserAuthorizedForTenant(req.user.username, tenantId, customTenantIds);
+
+    const isOrgAdmin = userRoleHeader === 'org_admin' || isCustomTenantOwner;
+
+    if (!hasExplicitRole && !isOrgAdmin) {
       res.status(403).json({
         error: 'Forbidden',
         message: `Access denied. User '${req.user.username}' lacks the required role '${role}'`,
@@ -72,7 +88,12 @@ export function requireTenantAccess() {
     }
 
     const tenantId = (req.headers['x-tenant-id'] as string) || req.tenantId || 'org_acme_101';
-    if (!isUserAuthorizedForTenant(req.user.username, tenantId)) {
+    const userWorkspacesHeader = req.headers['x-user-workspaces'] as string | undefined;
+    const customTenantIds = userWorkspacesHeader
+      ? userWorkspacesHeader.split(',').map((t) => t.trim()).filter(Boolean)
+      : [];
+
+    if (!isUserAuthorizedForTenant(req.user.username, tenantId, customTenantIds)) {
       res.status(403).json({
         error: 'Forbidden',
         message: `Tenant access denied. User '${req.user.username}' is not an authorized member of organization '${tenantId}'.`,

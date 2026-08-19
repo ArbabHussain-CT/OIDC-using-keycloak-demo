@@ -1,10 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LedgerEntry, fetchLedger, postLedgerEntry, ApiError } from '../services/api';
+import { WorkspaceInfo } from '@corporate-sso/shared-types';
 
 export const AdminPanel: React.FC = () => {
   const { hasRole, user, isAuthenticated } = useAuth();
-  const isAdmin = hasRole('erp-admin');
+  const activeTenant = typeof window !== 'undefined' ? localStorage.getItem('sso_active_tenant') : null;
+  const userKey = user?.username ? user.username.toLowerCase().trim() : '';
+  const customRaw = userKey && typeof window !== 'undefined' ? localStorage.getItem(`sso_custom_workspaces_${userKey}`) : null;
+  const customWorkspaces: WorkspaceInfo[] = customRaw ? JSON.parse(customRaw) : [];
+  const activeWs = customWorkspaces.find((w) => w.tenantId === activeTenant);
+  const isOrgAdmin =
+    activeWs?.role === 'org_admin' ||
+    (userKey && !['bob', 'charlie'].includes(userKey) && activeTenant && !['org_acme_101', 'org_beta_202'].includes(activeTenant));
+  const isAdmin = hasRole('erp-admin') || Boolean(isOrgAdmin);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [loadingLedger, setLoadingLedger] = useState(false);
   const [newDesc, setNewDesc] = useState('');

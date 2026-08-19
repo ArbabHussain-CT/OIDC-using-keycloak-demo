@@ -48,7 +48,39 @@ export class AppComponent {
       userWorkspaces = [...DEFAULT_WORKSPACES];
     }
 
-    // 2. Add user-scoped custom workspaces
+    // 2. Process invitation link if landed via ?invited_org=...
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const invitedOrg = params.get('invited_org');
+      if (invitedOrg && userKey) {
+        const storageKey = userKey ? `sso_custom_workspaces_${userKey}` : 'sso_custom_workspaces';
+        const targetWs = DEFAULT_WORKSPACES.find((w) => w.tenantId === invitedOrg) || {
+          id: invitedOrg,
+          tenantId: invitedOrg,
+          name: invitedOrg === 'org_beta_202' ? 'Beta Dynamics LLC' : invitedOrg === 'org_acme_101' ? 'Acme Corporation' : 'Invited Organization',
+          type: 'b2b',
+          role: 'member',
+          description: 'Accepted Team Invitation Workspace',
+          icon: invitedOrg === 'org_beta_202' ? '🏭' : '🏢',
+          activeApps: ['lms', 'tms', 'erp', 'angular'],
+        };
+        try {
+          const raw = localStorage.getItem(storageKey);
+          const custom: WorkspaceInfo[] = raw ? JSON.parse(raw) : [];
+          if (!custom.some((w) => w.tenantId === invitedOrg)) {
+            custom.push(targetWs);
+            localStorage.setItem(storageKey, JSON.stringify(custom));
+          }
+          localStorage.setItem('sso_active_tenant', invitedOrg);
+          const cleanUrl = window.location.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    // 3. Add user-scoped custom workspaces
     try {
       const storageKey = userKey ? `sso_custom_workspaces_${userKey}` : 'sso_custom_workspaces';
       const raw = localStorage.getItem(storageKey);

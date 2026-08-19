@@ -4,6 +4,7 @@ import { PRODUCT_PORTS, ApiHealthResponse } from '@corporate-sso/shared-types';
 import { requireAuth } from './auth/middleware.js';
 import ticketsRouter from './routes/tickets.js';
 import { userRouter } from './routes/user.js';
+import { inviteRouter } from './routes/invite.js';
 
 const app = express();
 const port = PRODUCT_PORTS.TMS_API;
@@ -36,6 +37,8 @@ app.use('/api/tickets', requireAuth, ticketsRouter);
 // User identity mapping router
 app.use('/api/user', userRouter);
 
+// Team invitation router
+app.use('/api/invite', inviteRouter);
 
 app.listen(port, () => {
   console.log(`[TMS API] Server running on http://localhost:${port}`);

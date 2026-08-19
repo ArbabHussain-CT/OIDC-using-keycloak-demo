@@ -26,9 +26,11 @@ export const Dashboard: React.FC = () => {
   const [newVendor, setNewVendor] = useState('Corporate Procurement');
   const [submittingReq, setSubmittingReq] = useState(false);
   const [reqSuccess, setReqSuccess] = useState<string | null>(null);
+  const isFetchingRef = React.useRef(false);
 
   const loadRequisitions = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || isFetchingRef.current) return;
+    isFetchingRef.current = true;
     setLoadingRequisitions(true);
     setRequisitionsError(null);
     try {
@@ -39,6 +41,7 @@ export const Dashboard: React.FC = () => {
       setRequisitionsError(msg);
     } finally {
       setLoadingRequisitions(false);
+      isFetchingRef.current = false;
     }
   }, [isAuthenticated]);
 
@@ -58,10 +61,8 @@ export const Dashboard: React.FC = () => {
     };
 
     window.addEventListener('sso:workspace-change', handleWorkspaceChange);
-    window.addEventListener('storage', handleWorkspaceChange);
     return () => {
       window.removeEventListener('sso:workspace-change', handleWorkspaceChange);
-      window.removeEventListener('storage', handleWorkspaceChange);
     };
   }, [isAuthenticated, loadRequisitions]);
 

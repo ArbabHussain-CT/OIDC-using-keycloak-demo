@@ -25,6 +25,9 @@ Welcome to the technical integration documentation for the Keycloak Corporate Mu
 - **[Security, Claims & Trust Model Guide](architecture/security-and-trust-model.md)**
   Asymmetric RS256 cryptographic trust model, Token Claims Dictionary, session boundary isolation, and enterprise threat modeling matrix.
 
+- **[Multi-Tenant Isolation & Team Invitations Guide](multi-tenant-isolation-and-team-invites.md)**
+  Technical guide on user-scoped workspace filtering, MailHog local SMTP email integration (port `:6025`/`:6085`), dynamic organization invitations, and self-service B2B organization admin authorization.
+
 ---
 
 ## 🎬 Demonstration & Verification

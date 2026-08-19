@@ -25,9 +25,11 @@ export const Dashboard: React.FC = () => {
   const [newPriority, setNewPriority] = useState('MEDIUM');
   const [submittingTicket, setSubmittingTicket] = useState(false);
   const [ticketSubmitSuccess, setTicketSubmitSuccess] = useState<string | null>(null);
+  const isFetchingRef = React.useRef(false);
 
   const loadTickets = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || isFetchingRef.current) return;
+    isFetchingRef.current = true;
     setLoadingTickets(true);
     setTicketsError(null);
     try {
@@ -38,6 +40,7 @@ export const Dashboard: React.FC = () => {
       setTicketsError(msg);
     } finally {
       setLoadingTickets(false);
+      isFetchingRef.current = false;
     }
   }, [isAuthenticated]);
 
@@ -57,10 +60,8 @@ export const Dashboard: React.FC = () => {
     };
 
     window.addEventListener('sso:workspace-change', handleWorkspaceChange);
-    window.addEventListener('storage', handleWorkspaceChange);
     return () => {
       window.removeEventListener('sso:workspace-change', handleWorkspaceChange);
-      window.removeEventListener('storage', handleWorkspaceChange);
     };
   }, [isAuthenticated, loadTickets]);
 

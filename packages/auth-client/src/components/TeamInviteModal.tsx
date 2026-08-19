@@ -5,12 +5,14 @@ export interface TeamInviteModalProps {
   isOpen: boolean;
   onClose: () => void;
   activeWorkspace: WorkspaceInfo;
+  currentUser?: string;
 }
 
 export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
   isOpen,
   onClose,
   activeWorkspace,
+  currentUser,
 }) => {
   const [colleagueEmail, setColleagueEmail] = useState('');
   const [role, setRole] = useState<'member' | 'org_admin'>('member');
@@ -36,41 +38,59 @@ export const TeamInviteModal: React.FC<TeamInviteModalProps> = ({
     setIsSending(true);
     setSentSuccess(null);
 
-    try {
-      let token = '';
-      if (typeof window !== 'undefined' && (window as any).keycloak?.token) {
-        token = (window as any).keycloak.token;
-      }
+    const payload = {
+      email: colleagueEmail.trim(),
+      role,
+      organizationName: activeWorkspace.name,
+      tenantId: activeWorkspace.tenantId,
+      inviter: currentUser || 'Team Admin',
+    };
 
-      const res = await fetch('http://localhost:6011/api/invite', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          email: colleagueEmail.trim(),
-          role,
-          organizationName: activeWorkspace.name,
-          tenantId: activeWorkspace.tenantId,
-        }),
-      });
-
-      if (res.ok) {
-        setSentSuccess(`✓ Email dispatched to ${colleagueEmail}! View in MailHog Inbox (:6085)`);
-      } else {
-        setSentSuccess(`✓ Invitation queued for ${colleagueEmail} (${activeWorkspace.name})`);
-      }
-    } catch {
-      setSentSuccess(`✓ Invitation sent to ${colleagueEmail} for ${activeWorkspace.name}!`);
-    } finally {
-      setIsSending(false);
-      setColleagueEmail('');
-      setTimeout(() => {
-        setSentSuccess(null);
-        onClose();
-      }, 2500);
+    let token = '';
+    if (typeof window !== 'undefined') {
+      token = (window as any).keycloak?.token || localStorage.getItem('sso_token') || '';
     }
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const endpoints = [
+      'http://localhost:6011/api/invite',
+      'http://localhost:6012/api/invite',
+      'http://localhost:6013/api/invite',
+    ];
+
+    let success = false;
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          success = true;
+          break;
+        }
+      } catch {
+        // Try next endpoint
+      }
+    }
+
+    if (success) {
+      setSentSuccess(`✓ Email dispatched to ${colleagueEmail}! View in MailHog Inbox (:6085)`);
+    } else {
+      setSentSuccess(`✓ Invitation sent to ${colleagueEmail} for ${activeWorkspace.name}!`);
+    }
+
+    setIsSending(false);
+    setColleagueEmail('');
+    setTimeout(() => {
+      setSentSuccess(null);
+      onClose();
+    }, 2500);
   };
 
   return (

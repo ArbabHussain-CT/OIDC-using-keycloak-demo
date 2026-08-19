@@ -52,9 +52,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       ? companyName.toLowerCase().replace(/[^a-z0-9]/g, '_')
       : userKey;
 
+    const generatedId = `${accountType === 'b2b' ? 'org' : 'personal'}_${slug}_${Math.floor(100 + Math.random() * 900)}`;
+
     const newWorkspace: WorkspaceInfo = {
-      id: `${accountType === 'b2b' ? 'org' : 'personal'}_${slug}_${Math.floor(100 + Math.random() * 900)}`,
-      tenantId: `${accountType === 'b2b' ? 'org' : 'personal'}_${slug}_${Math.floor(100 + Math.random() * 900)}`,
+      id: generatedId,
+      tenantId: generatedId,
       name: accountType === 'b2b' ? companyName.trim() : `${effectiveAdmin}'s Workspace`,
       type: accountType,
       role: accountType === 'b2b' ? 'org_admin' : 'personal',
